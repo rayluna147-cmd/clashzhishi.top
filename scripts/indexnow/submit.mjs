@@ -3,22 +3,31 @@
  * CLASH ZHISHI — IndexNow URL Submission Tool
  *
  * 用法：
- *   INDEXNOW_KEY=<your-key> node scripts/indexnow/submit.mjs --dry-run
- *   INDEXNOW_KEY=<your-key> node scripts/indexnow/submit.mjs
+ *   node scripts/indexnow/submit.mjs --dry-run
+ *   npm run indexnow
  *
- * 注意：
- * - 请将验证文件 <INDEXNOW_KEY>.txt 放置于 public/ 目录下再执行正式提交。
- * - 不得将真实密钥硬编码进前端或仓库源码。
- * - URL 提交仅代表通知搜索引擎发现，不等于即时抓取、收录或排名承诺。
+ * 自动优先读取环境变量 INDEXNOW_KEY；若未设置，则自动读取 public/ 下 32 位十六进制 IndexNow 验证文件。
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 const HOST = 'clashzhishi.top';
-const KEY = process.env.INDEXNOW_KEY;
 const DRY_RUN = process.argv.includes('--dry-run');
 const SITEMAP_PATH = path.resolve('dist/sitemap-0.xml');
+
+function resolveIndexNowKey() {
+  if (process.env.INDEXNOW_KEY) return process.env.INDEXNOW_KEY.trim();
+  const publicDir = path.resolve('public');
+  if (fs.existsSync(publicDir)) {
+    const files = fs.readdirSync(publicDir);
+    const keyFile = files.find((f) => /^[a-f0-9]{32}\.txt$/i.test(f));
+    if (keyFile) {
+      return fs.readFileSync(path.join(publicDir, keyFile), 'utf-8').trim();
+    }
+  }
+  return '';
+}
 
 if (!fs.existsSync(SITEMAP_PATH)) {
   console.error('[IndexNow] 未找到 dist/sitemap-0.xml，请先运行 npm run build。');
@@ -36,8 +45,9 @@ if (DRY_RUN) {
   process.exit(0);
 }
 
+const KEY = resolveIndexNowKey();
 if (!KEY) {
-  console.error('[IndexNow] 缺少环境变量 INDEXNOW_KEY。示例：INDEXNOW_KEY=xxxx npm run indexnow');
+  console.error('[IndexNow] 未找到 INDEXNOW_KEY 环境变量或 public/<32位hex>.txt 验证文件。');
   process.exit(1);
 }
 
