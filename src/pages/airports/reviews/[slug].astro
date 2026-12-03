@@ -1,0 +1,37 @@
+---
+import ReviewLayout from '@layouts/ReviewLayout.astro';
+import { getCollection } from 'astro:content';
+import { getBrandBySlug } from '@data/airports/brands';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews', ({ data }) => !data.draft);
+  return reviews.map((review) => ({
+    params: { slug: review.slug },
+    props: { review },
+  }));
+}
+
+const { review } = Astro.props;
+const { Content } = await review.render();
+const brand = getBrandBySlug(review.data.brandSlug);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '深度评测', href: '/airports/reviews/' },
+  { name: review.data.title },
+];
+---
+
+<ReviewLayout
+  title={review.data.title}
+  description={review.data.description}
+  brandName={brand?.name ?? review.data.brandSlug}
+  verificationStatus={review.data.verificationStatus}
+  pubDate={review.data.pubDate}
+  updatedDate={review.data.updatedDate}
+  disclosureNote={review.data.disclosureNote}
+  breadcrumbs={breadcrumbs}
+>
+  <Content />
+</ReviewLayout>

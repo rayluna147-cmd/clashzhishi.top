@@ -1,0 +1,74 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { AIRPORT_BRANDS } from '@data/airports/brands';
+import { CLASH_CLIENTS } from '@data/clash/clients';
+import { SITE_CONFIG } from '@data/site-config';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: 'Clash 订阅兼容性查询' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash / Mihomo 机场订阅兼容性查询"
+  description="查询主流 Mihomo 客户端（Clash Verge Rev、FlClash、Mihomo CLI）与现代代理协议（SS/VMess/Trojan/VLESS Reality/Hysteria2/TUIC）的兼容矩阵及品牌核验状态。"
+  kicker="COMPATIBILITY MATRIX"
+  lead="订阅导入报错通常源于协议版本不匹配或旧内核淘汰。先确认客户端内核，再对照机场下发的节点协议即可快速定位。"
+  sidebarType="airport"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <section style="margin-bottom:var(--space-8);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">01 / PROTOCOL MATRIX</div>
+        <h2 class="section-header-title">客户端内核与现代协议支持对照</h2>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>客户端 / 内核</th>
+            <th>SS / VMess / Trojan</th>
+            <th>VLESS Reality</th>
+            <th>Hysteria2 / TUIC</th>
+            <th>.mrs 二进制规则集</th>
+            <th>本地覆写支持</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CLASH_CLIENTS.map((c) => (
+            <tr>
+              <td style="font-weight:700;"><a href={c.detailHref} style="color:var(--brand-forest);">{c.name}</a></td>
+              <td><span class="badge badge-forest">原生支持</span></td>
+              <td><span class="badge badge-forest">原生支持</span></td>
+              <td><span class="badge badge-forest">原生支持</span></td>
+              <td><span class="badge badge-forest">原生支持</span></td>
+              <td style="font-size:var(--text-xs);">{c.subscriptionSupport}</td>
+            </tr>
+          ))}
+          <tr>
+            <td style="font-weight:600;color:var(--ink-muted);">历史原版 Clash Core（已停更）</td>
+            <td><span class="badge badge-neutral">基础支持</span></td>
+            <td><span class="badge badge-terracotta">不支持</span></td>
+            <td><span class="badge badge-terracotta">不支持</span></td>
+            <td><span class="badge badge-terracotta">不支持</span></td>
+            <td style="font-size:var(--text-xs);color:var(--ink-muted);">不建议继续用于新协议机场</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="paper-panel">
+    <div class="section-index" style="margin-bottom:6px;">02 / BRAND COMPATIBILITY TRACKING</div>
+    <h2 style="margin:0 0 var(--space-3);font-size:1.3rem;">候选品牌 Clash 订阅核验队列（{AIRPORT_BRANDS.length} 家）</h2>
+    <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">
+      各候选品牌的实际订阅格式（原生 Mihomo YAML vs 需要本地覆写）将在获取有效测试账号后逐一标注，严禁未测先写“完美支持”。
+    </p>
+    <a href="/airports/brands/" class="btn btn-primary btn-sm">查看全部品牌核验状态 →</a>
+  </section>
+</KnowledgeLayout>

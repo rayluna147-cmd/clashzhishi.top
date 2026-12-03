@@ -1,0 +1,75 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/navigation/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@components/seo/SeoHead.astro';
+import { SITE_CONFIG } from '@data/site-config';
+
+export interface Props {
+  title: string;
+  description: string;
+  brandName: string;
+  verificationStatus: 'verified' | 'partial' | 'pending';
+  pubDate: string;
+  updatedDate: string;
+  disclosureNote?: string;
+  breadcrumbs: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  brandName,
+  verificationStatus,
+  pubDate,
+  updatedDate,
+  disclosureNote = SITE_CONFIG.disclosureShort,
+  breadcrumbs,
+  jsonLd,
+} = Astro.props;
+
+const statusLabel =
+  verificationStatus === 'verified'
+    ? '已核验官方资料'
+    : verificationStatus === 'partial'
+      ? '部分资料已核验'
+      : '待核验 / 资料补充中';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <article class="container-narrow section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header style="padding-bottom:var(--space-6);margin-bottom:var(--space-6);border-bottom:2px solid var(--border-strong);">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:var(--space-3);">
+        <span class="badge badge-terracotta">深度评测档案 · {brandName}</span>
+        <span class={`badge ${verificationStatus === 'verified' ? 'badge-forest' : 'badge-copper'}`}>
+          {statusLabel}
+        </span>
+      </div>
+      <h1 style="margin:0 0 var(--space-4);">{title}</h1>
+      <p class="lead-text" style="margin-bottom:var(--space-4);">{description}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ink-muted);">
+        <span>发布：{pubDate}</span>
+        <span>更新：{updatedDate}</span>
+        <span>编辑部独立评测框架</span>
+      </div>
+    </header>
+
+    <div class="disclosure-box" style="margin-bottom:var(--space-8);">
+      <strong>评测依据与商业披露：</strong>{disclosureNote}
+    </div>
+
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

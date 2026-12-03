@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/navigation/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@components/seo/SeoHead.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  breadcrumbs: BreadcrumbItem[];
+  noindex?: boolean;
+  updatedDate?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const props = Astro.props;
+---
+
+<BaseLayout {...props}>
+  <div class="container section">
+    <Breadcrumb items={props.breadcrumbs} />
+    <slot />
+  </div>
+</BaseLayout>

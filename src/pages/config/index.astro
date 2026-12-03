@@ -1,0 +1,146 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { CONFIG_FIELDS, CONFIG_MODULES } from '@data/clash/config-fields';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const configArticles = await getCollection('config', ({ data }) => !data.draft);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '配置知识与字段百科' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash / Mihomo 配置知识与字段百科"
+  description="开发者文档式 Clash YAML 配置参考手册，完整收录 General、Ports、Proxies、Proxy Groups、Providers、DNS 与 TUN 核心字段定义、默认值、版本差异与常见错误。"
+  kicker="SECTION 02 / CONFIGURATION REFERENCE"
+  lead="区分原版 Clash 历史语法与 Mihomo（Clash.Meta）现代扩展，每个字段均标注数据类型、适用版本与官方文档来源。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash 配置', 'Clash YAML', 'Mihomo 配置', 'Proxy Groups', 'Rule Providers']}
+>
+  <figure class="paper-panel" style="margin:0 0 var(--space-8);">
+    <img
+      src="/images/diagrams/config-structure.svg"
+      alt="Clash YAML 配置文件六大核心模块结构图"
+      width="860"
+      height="250"
+    />
+    <figcaption style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--ink-muted);font-family:var(--font-mono);">
+      图 05：标准 Mihomo / Clash 声明式配置文件模块总览
+    </figcaption>
+  </figure>
+
+  <section style="margin-bottom:var(--space-10);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">02.1 / MODULE GUIDES</div>
+        <h2 class="section-header-title">模块专题精讲</h2>
+      </div>
+    </div>
+    <div class="ruled-grid-2">
+      {configArticles.map((art) => (
+        <article>
+          <span class="badge badge-forest" style="margin-bottom:8px;">{art.data.category}</span>
+          <h3 style="margin:0 0 8px;font-size:1.15rem;">
+            <a href={`/config/${art.slug}/`}>{art.data.title}</a>
+          </h3>
+          <p style="font-size:var(--text-sm);margin-bottom:12px;">{art.data.description}</p>
+          <a href={`/config/${art.slug}/`} class="section-header-link">查看详解 →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-index">02.2 / FIELD DATABASE</div>
+        <h2 class="section-header-title">配置字段结构化数据库（{CONFIG_FIELDS.length} 项核心字段）</h2>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="field-group">
+        <label class="field-label" for="field-search">搜索字段名或功能</label>
+        <input id="field-search" class="field-input" type="search" placeholder="如 mixed-port, fake-ip, auto-route..." />
+      </div>
+      <div class="field-group" style="max-width:220px;">
+        <label class="field-label" for="field-module">所属模块</label>
+        <select id="field-module" class="field-select">
+          <option value="ALL">全部模块</option>
+          {CONFIG_MODULES.map((m) => <option value={m}>{m}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <div id="config-field-list" style="display:flex;flex-direction:column;gap:var(--space-5);">
+      {CONFIG_FIELDS.map((f) => (
+        <article
+          class="dossier-panel config-field-card"
+          id={f.id}
+          data-module={f.module}
+          data-search={`${f.fieldName} ${f.englishName} ${f.module} ${f.description}`.toLowerCase()}
+        >
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:var(--space-3);">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <code style="font-size:1.05rem;font-weight:700;color:var(--brand-forest);background:var(--brand-forest-tint);padding:3px 8px;">
+                {f.englishName}
+              </code>
+              <span style="font-weight:700;color:var(--ink-primary);">{f.fieldName}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-neutral">{f.module}</span>
+              <span class="badge badge-copper">{f.dataType}</span>
+            </div>
+          </div>
+
+          <p style="font-size:var(--text-sm);color:var(--ink-primary);margin-bottom:var(--space-4);">{f.description}</p>
+
+          <div class="grid-2" style="gap:var(--space-4);margin-bottom:var(--space-4);font-size:var(--text-xs);">
+            <div style="background:var(--bg-paper);padding:var(--space-3);border:1px solid var(--border-subtle);">
+              <strong style="color:var(--ink-primary);">默认值：</strong>{f.defaultValue}
+            </div>
+            <div style="background:var(--bg-paper);padding:var(--space-3);border:1px solid var(--border-subtle);">
+              <strong style="color:var(--ink-primary);">支持版本：</strong>{f.supportedVersions}
+            </div>
+          </div>
+
+          <pre style="margin:0 0 var(--space-4);padding:var(--space-4);background:var(--bg-code);border:1px solid var(--border-default);overflow-x:auto;font-size:var(--text-xs);"><code>{f.example}</code></pre>
+
+          <div style="font-size:var(--text-xs);color:var(--ink-secondary);margin-bottom:var(--space-3);">
+            <strong style="color:var(--accent-terracotta);">常见错误：</strong>
+            {f.commonErrors.join('；')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:var(--text-xs);color:var(--ink-muted);border-top:1px solid var(--border-subtle);padding-top:var(--space-3);">
+            <span>版本变更：{f.versionChanges}</span>
+            <a href={f.officialSource.url} target="_blank" rel="noopener noreferrer nofollow" style="color:var(--brand-forest);text-decoration:underline;">
+              来源：{f.officialSource.label}
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const qInput = document.getElementById('field-search') as HTMLInputElement | null;
+    const modSelect = document.getElementById('field-module') as HTMLSelectElement | null;
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.config-field-card'));
+
+    function runFilter() {
+      const q = (qInput?.value ?? '').trim().toLowerCase();
+      const mod = modSelect?.value ?? 'ALL';
+      items.forEach((el) => {
+        const okMod = mod === 'ALL' || el.dataset.module === mod;
+        const okQ = !q || (el.dataset.search ?? '').includes(q);
+        el.style.display = okMod && okQ ? '' : 'none';
+      });
+    }
+
+    qInput?.addEventListener('input', runFilter);
+    modSelect?.addEventListener('change', runFilter);
+  </script>
+</KnowledgeLayout>

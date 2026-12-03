@@ -1,0 +1,358 @@
+---
+import RankingLayout from '@layouts/RankingLayout.astro';
+import { AIRPORT_BRANDS } from '@data/airports/brands';
+import { AIRPORT_PLANS } from '@data/airports/plans';
+import { SITE_CONFIG } from '@data/site-config';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场消费决策工具箱' },
+];
+
+const serializedPlans = JSON.stringify(AIRPORT_PLANS);
+const serializedBrands = JSON.stringify(
+  AIRPORT_BRANDS.map((b) => ({
+    brandId: b.brandId,
+    name: b.name,
+    slug: b.slug,
+    verificationStatus: b.verificationStatus,
+    isFeaturedPartner: b.isFeaturedPartner ?? false,
+  }))
+);
+---
+
+<RankingLayout
+  title="机场套餐预算选择器与流量需求计算器"
+  description="集合机场预算选择器、月均成本与单价计算器、月度流量需求估算器与 Clash 客户端兼容性诊断四大实用工具，所有公式透明公开。"
+  kicker="INTERACTIVE DECISION TOOLKIT"
+  lead="用真实使用场景算出合理流量需求，严格区分月度重置流量与一次性流量包，避免高估需求或落入单价误区。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <div class="grid-2" style="gap:var(--space-8);margin-bottom:var(--space-10);">
+    <!-- Tool 1: Traffic Demand Calculator -->
+    <section class="dossier-panel" id="traffic-calculator">
+      <div class="section-index" style="margin-bottom:6px;">TOOL 01 / TRAFFIC ESTIMATOR</div>
+      <h2 style="margin:0 0 var(--space-3);font-size:1.4rem;">月度流量需求估算计算器</h2>
+      <p style="font-size:var(--text-xs);color:var(--ink-muted);margin-bottom:var(--space-5);">
+        说明：以下为基于常见码率与开发流量的参考估算，实际消耗会因视频画质、代理分流规则（是否直连国内站点）及节点倍率而有差异。
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+        <div class="field-group">
+          <label class="field-label" for="tr-web">每日网页浏览 / AI 对话 / 文档查阅（小时）</label>
+          <input id="tr-web" class="field-input" type="number" min="0" max="24" step="0.5" value="3" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tr-1080">每日 1080P 流媒体观看（小时 · 约 2.5GB/h）</label>
+          <input id="tr-1080" class="field-input" type="number" min="0" max="24" step="0.5" value="1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tr-4k">每日 4K 高码率视频（小时 · 约 7GB/h）</label>
+          <input id="tr-4k" class="field-input" type="number" min="0" max="24" step="0.5" value="0" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tr-dev">每月代码拉取 / Docker 镜像 / 网盘同步（GB）</label>
+          <input id="tr-dev" class="field-input" type="number" min="0" max="5000" step="10" value="30" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tr-mult">预估平均节点倍率（如直连/1x 填 1，部分专线 1.5x–2x）</label>
+          <input id="tr-mult" class="field-input" type="number" min="1" max="5" step="0.1" value="1" />
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-5);padding:var(--space-5);background:var(--brand-forest-tint);border:1px solid var(--brand-forest-border);">
+        <div class="font-mono" style="font-size:11px;color:var(--brand-forest);font-weight:700;">估算月度消耗（含 20% 冗余建议）</div>
+        <div id="traffic-result-gb" class="font-editorial tabular-nums" style="font-size:2rem;font-weight:700;color:var(--brand-forest);margin:6px 0;">
+          -- GB / 月
+        </div>
+        <div id="traffic-result-tier" style="font-size:var(--text-xs);color:var(--ink-secondary);"></div>
+      </div>
+    </section>
+
+    <!-- Tool 2: Monthly Cost & Unit Price Calculator -->
+    <section class="dossier-panel" id="cost-calculator">
+      <div class="section-index" style="margin-bottom:6px;">TOOL 02 / UNIT COST CALCULATOR</div>
+      <h2 style="margin:0 0 var(--space-3);font-size:1.4rem;">套餐月均成本与单价计算器</h2>
+      <p style="font-size:var(--text-xs);color:var(--ink-muted);margin-bottom:var(--space-5);">
+        严格区分「周期重置套餐」与「一次性 / 不限时总流量套餐」，防止不同计费模式混算误导。
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+        <div class="field-group">
+          <label class="field-label" for="cost-cycle">计费模式</label>
+          <select id="cost-cycle" class="field-select">
+            <option value="monthly">月付（1个月 · 每月重置）</option>
+            <option value="quarterly">季付（3个月 · 每月重置）</option>
+            <option value="semi_annual">半年付（6个月 · 每月重置）</option>
+            <option value="annual">年付（12个月 · 每月重置）</option>
+            <option value="one_time">一次性 / 不限时（总流量包，不按月重置）</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cost-price">套餐实付总价（元人民币）</label>
+          <input id="cost-price" class="field-input" type="number" min="0.1" step="0.1" value="25" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cost-traffic" id="cost-traffic-label">每月重置流量（GB）</label>
+          <input id="cost-traffic" class="field-input" type="number" min="1" step="10" value="150" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cost-discount">优惠折扣（如 9折填 0.9，无优惠填 1）</label>
+          <input id="cost-discount" class="field-input" type="number" min="0.1" max="1" step="0.05" value="1" />
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-5);padding:var(--space-5);background:var(--bg-paper);border:1px solid var(--border-default);">
+        <div class="grid-2" style="gap:var(--space-4);">
+          <div>
+            <div class="font-mono" style="font-size:11px;color:var(--ink-muted);">折后实付 / 月均成本</div>
+            <div id="cost-monthly-out" class="font-mono tabular-nums" style="font-size:1.35rem;font-weight:700;color:var(--ink-primary);margin-top:4px;">--</div>
+          </div>
+          <div>
+            <div class="font-mono" style="font-size:11px;color:var(--ink-muted);">每 100GB 折合单价</div>
+            <div id="cost-unit-out" class="font-mono tabular-nums" style="font-size:1.35rem;font-weight:700;color:var(--brand-forest);margin-top:4px;">--</div>
+          </div>
+        </div>
+        <div id="cost-note-out" style="font-size:var(--text-xs);color:var(--ink-secondary);margin-top:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tool 3: Budget Selector (Database-Driven) -->
+  <section class="paper-panel" id="budget-selector" style="margin-bottom:var(--space-8);">
+    <div class="section-index" style="margin-bottom:6px;">TOOL 03 / BUDGET SELECTOR</div>
+    <h2 style="margin:0 0 var(--space-3);font-size:1.4rem;">机场预算与条件选择器（基于真实套餐库）</h2>
+    <p style="font-size:var(--text-sm);margin-bottom:var(--space-5);">
+      按月预算、最低流量、计费周期、设备数与使用场景从本站已核验套餐数据库中筛选匹配方案。
+    </p>
+
+    <div class="filter-bar" style="margin-bottom:var(--space-5);">
+      <div class="field-group">
+        <label class="field-label" for="bs-budget">月均预算上限（元）</label>
+        <input id="bs-budget" class="field-input" type="number" min="5" max="500" value="30" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="bs-traffic">最低流量需求（GB）</label>
+        <input id="bs-traffic" class="field-input" type="number" min="10" max="2000" step="10" value="100" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="bs-cycle">偏好计费周期</label>
+        <select id="bs-cycle" class="field-select">
+          <option value="ALL">不限周期</option>
+          <option value="monthly">月付</option>
+          <option value="quarterly">季付</option>
+          <option value="annual">年付</option>
+          <option value="one_time">一次性 / 不限时</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="bs-devices">常用设备数量</label>
+        <select id="bs-devices" class="field-select">
+          <option value="1-2">1–2 台</option>
+          <option value="3-5" selected>3–5 台</option>
+          <option value="6+">6 台以上 / 软路由</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="bs-scene">主要使用场景</label>
+        <select id="bs-scene" class="field-select">
+          <option value="daily">日常检索 / 办公</option>
+          <option value="dev">编程开发 / AI 工具</option>
+          <option value="media">高清流媒体</option>
+          <option value="backup">低频备用</option>
+        </select>
+      </div>
+      <button type="button" id="bs-run-btn" class="btn btn-primary">执行筛选</button>
+    </div>
+
+    <div id="bs-result-box" style="background:var(--bg-paper);border:1px solid var(--border-default);padding:var(--space-5);font-size:var(--text-sm);">
+      点击「执行筛选」查看数据库匹配结果与针对当前预算/场景的消费建议。
+    </div>
+  </section>
+
+  <!-- Tool 4: Quick Client Compatibility Diagnostic -->
+  <section class="paper-panel" id="client-compat-tool">
+    <div class="section-index" style="margin-bottom:6px;">TOOL 04 / COMPATIBILITY CHECKER</div>
+    <h2 style="margin:0 0 var(--space-3);font-size:1.4rem;">Clash 客户端与订阅兼容性速查</h2>
+    <div class="filter-bar" style="margin-bottom:var(--space-4);">
+      <div class="field-group">
+        <label class="field-label" for="cc-os">你的操作系统</label>
+        <select id="cc-os" class="field-select">
+          <option value="windows">Windows 10 / 11</option>
+          <option value="macos">macOS (Apple Silicon / Intel)</option>
+          <option value="linux">Linux 桌面</option>
+          <option value="android">Android 手机</option>
+          <option value="router">OpenWrt / 软路由 / Docker</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="cc-proto">机场节点包含的新协议</label>
+        <select id="cc-proto" class="field-select">
+          <option value="standard">仅 SS / VMess / Trojan</option>
+          <option value="modern">包含 VLESS Reality / Hysteria2 / TUIC</option>
+          <option value="unknown">不确定（想一步到位）</option>
+        </select>
+      </div>
+    </div>
+    <div id="cc-output" style="background:var(--brand-forest-tint);border:1px solid var(--brand-forest-border);padding:var(--space-4);font-size:var(--text-sm);color:var(--ink-primary);"></div>
+  </section>
+
+  <script define:vars={{ serializedPlans, serializedBrands }}>
+    const DB_PLANS = JSON.parse(serializedPlans);
+    const DB_BRANDS = JSON.parse(serializedBrands);
+
+    // 1. Traffic Demand Calculator
+    function updateTraffic() {
+      const webH = parseFloat(document.getElementById('tr-web')?.value || '0') || 0;
+      const hdH = parseFloat(document.getElementById('tr-1080')?.value || '0') || 0;
+      const uhdH = parseFloat(document.getElementById('tr-4k')?.value || '0') || 0;
+      const devGB = parseFloat(document.getElementById('tr-dev')?.value || '0') || 0;
+      const mult = Math.max(1, parseFloat(document.getElementById('tr-mult')?.value || '1') || 1);
+
+      const rawMonthly = (webH * 0.18 + hdH * 2.5 + uhdH * 7.0) * 30 + devGB;
+      const adjusted = Math.round(rawMonthly * mult * 1.2);
+      const outEl = document.getElementById('traffic-result-gb');
+      const tierEl = document.getElementById('traffic-result-tier');
+      if (outEl) outEl.textContent = `${adjusted} GB / 月`;
+      if (tierEl) {
+        let tier = '建议选择 100GB 月付或 100–200GB 不限时一次性流量包';
+        if (adjusted > 500) tier = '属于重度大流量需求，建议评估 500GB–1TB 大流量月付套餐，并重点检查分流规则是否直连国内视频。';
+        else if (adjusted > 250) tier = '建议选择 300GB–500GB 档位月付套餐，兼顾余量与单价。';
+        else if (adjusted > 100) tier = '建议选择 150GB–250GB 主流月付套餐，性价比通常较均衡。';
+        tierEl.textContent = `裸流量约 ${Math.round(rawMonthly)} GB × ${mult}x 倍率 × 1.2 冗余。${tier}`;
+      }
+    }
+    ['tr-web', 'tr-1080', 'tr-4k', 'tr-dev', 'tr-mult'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', updateTraffic);
+    });
+    updateTraffic();
+
+    // 2. Unit Cost Calculator
+    const MONTHS = { monthly: 1, quarterly: 3, semi_annual: 6, annual: 12 };
+    function updateCost() {
+      const cycle = document.getElementById('cost-cycle')?.value || 'monthly';
+      const price = parseFloat(document.getElementById('cost-price')?.value || '0') || 0;
+      const traffic = parseFloat(document.getElementById('cost-traffic')?.value || '0') || 0;
+      const disc = Math.min(1, Math.max(0.1, parseFloat(document.getElementById('cost-discount')?.value || '1') || 1));
+      const labelEl = document.getElementById('cost-traffic-label');
+      const mOut = document.getElementById('cost-monthly-out');
+      const uOut = document.getElementById('cost-unit-out');
+      const nOut = document.getElementById('cost-note-out');
+
+      const finalPrice = price * disc;
+      if (cycle === 'one_time') {
+        if (labelEl) labelEl.textContent = '一次性总流量额度（GB）';
+        if (mOut) mOut.textContent = `实付 ¥${finalPrice.toFixed(2)}（一次性）`;
+        if (uOut) uOut.textContent = traffic > 0 ? `¥${((finalPrice / traffic) * 100).toFixed(2)}` : '--';
+        if (nOut) nOut.textContent = '一次性/不限时套餐不按月重置，严禁除以 12 个月与月付套餐直接混淆比较。';
+      } else {
+        if (labelEl) labelEl.textContent = '每月重置流量（GB）';
+        const m = MONTHS[cycle] || 1;
+        const monthlyAvg = finalPrice / m;
+        if (mOut) mOut.textContent = `¥${monthlyAvg.toFixed(2)} / 月`;
+        if (uOut) uOut.textContent = traffic > 0 ? `¥${((monthlyAvg / traffic) * 100).toFixed(2)}` : '--';
+        if (nOut) nOut.textContent = `折后实付总价 ¥${finalPrice.toFixed(2)}（${m} 个月），单 GB 月均成本约 ¥${traffic > 0 ? (monthlyAvg / traffic).toFixed(3) : '--'}。`;
+      }
+    }
+    ['cost-cycle', 'cost-price', 'cost-traffic', 'cost-discount'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', updateCost);
+      document.getElementById(id)?.addEventListener('change', updateCost);
+    });
+    updateCost();
+
+    // 3. Budget Selector
+    function runBudgetSelector() {
+      const budget = parseFloat(document.getElementById('bs-budget')?.value || '30') || 30;
+      const traffic = parseFloat(document.getElementById('bs-traffic')?.value || '100') || 100;
+      const cycle = document.getElementById('bs-cycle')?.value || 'ALL';
+      const devices = document.getElementById('bs-devices')?.value || '3-5';
+      const scene = document.getElementById('bs-scene')?.value || 'daily';
+      const box = document.getElementById('bs-result-box');
+      if (!box) return;
+
+      const matched = DB_PLANS.filter((p) => {
+        if (cycle !== 'ALL' && p.billingCycle !== cycle) return false;
+        const m = MONTHS[p.billingCycle];
+        const monthlyCost = m ? p.price / m : p.price;
+        const availTraffic = m ? (p.monthlyTraffic || 0) : (p.totalTraffic || 0);
+        return monthlyCost <= budget && availTraffic >= traffic;
+      });
+
+      const sceneAdvice = {
+        daily: '日常办公/检索优先考虑月付透明套餐，确认包含香港/日本/新加坡低延迟入口。',
+        dev: '开发与 AI 场景建议优先检查晚高峰稳定性、原生 Mihomo 协议支持，并在客户端开启 TUN 模式。',
+        media: '流媒体需求优先关注流量单价与节点倍率，避免 2x/3x 高倍率快速耗尽额度。',
+        backup: '低频备用强烈推荐单独对比「不限时一次性流量包」，避免月付按月清零造成浪费。',
+      }[scene];
+
+      if (matched.length === 0) {
+        box.innerHTML = `
+          <div style="font-weight:700;color:var(--ink-primary);margin-bottom:8px;">
+            按当前条件（月预算 ≤ ¥${budget} · 流量 ≥ ${traffic}GB）未匹配到已核验月付套餐
+          </div>
+          <p style="margin:0 0 8px;color:var(--ink-secondary);">
+            选购建议：${sceneAdvice} 当前已核验 6 家主力月付档位覆盖 15–25 元 / 50–120GB，可适当放宽预算或调低流量下限再次筛选。
+          </p>
+        `;
+      } else {
+        const cards = matched.map((p) => {
+          const b = DB_BRANDS.find((x) => x.brandId === p.brandId);
+          const per100 = p.monthlyTraffic ? ((p.price / p.monthlyTraffic) * 100).toFixed(2) : '--';
+          return `
+            <div style="padding:12px 14px;background:var(--bg-surface);border:1px solid var(--border-default);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+              <div>
+                <div style="font-weight:700;color:var(--ink-primary);">${p.planName}</div>
+                <div style="font-size:0.82rem;color:var(--ink-secondary);">
+                  折前 ¥${p.price}/月 · ${p.monthlyTraffic}GB/月（每100GB约 ¥${per100}）· 优惠码：<strong>${p.discountCode || '无'}</strong>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                ${b ? `<a href="/airports/brands/${b.slug}/" class="btn btn-subtle btn-sm">看档案</a>` : ''}
+                ${p.source ? `<a href="${p.source}" target="_blank" rel="noopener noreferrer sponsored nofollow" class="btn btn-primary btn-sm">前往官网 ↗</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        box.innerHTML = `
+          <div style="font-weight:700;color:var(--brand-forest);margin-bottom:6px;">
+            共匹配 ${matched.length} 条已核验月付套餐（按综合排名顺序展示）：
+          </div>
+          <p style="margin:0 0 6px;font-size:0.84rem;color:var(--ink-secondary);">${sceneAdvice}</p>
+          ${cards}
+        `;
+      }
+    }
+    document.getElementById('bs-run-btn')?.addEventListener('click', runBudgetSelector);
+    ['bs-budget', 'bs-traffic', 'bs-cycle', 'bs-devices', 'bs-scene'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', runBudgetSelector);
+    });
+    runBudgetSelector();
+
+    // 4. Client Compatibility Checker
+    function updateCompat() {
+      const os = document.getElementById('cc-os')?.value || 'windows';
+      const proto = document.getElementById('cc-proto')?.value || 'unknown';
+      const out = document.getElementById('cc-output');
+      if (!out) return;
+
+      const recMap = {
+        windows: '首选 Clash Verge Rev（Rust/Tauri，内置 Mihomo 内核与服务模式 TUN），或跨端一致的 FlClash。',
+        macos: '首选 Clash Verge Rev 或 FlClash（均原生支持 Apple Silicon 与 Mihomo 现代协议）。',
+        linux: '桌面环境推荐 Clash Verge Rev / FlClash；无界面服务器直接使用 Mihomo Core 二进制配合 systemd。',
+        android: '推荐 FlClash（原生 Mihomo 内核，支持 WebDAV 与桌面同步）。',
+        router: '推荐直接运行 Mihomo 原生内核（OpenWrt / Docker），配合 Metacubexd 或 Zashboard 面板管理。',
+      };
+      const protoNote =
+        proto === 'modern' || proto === 'unknown'
+          ? '由于可能涉及 VLESS Reality / Hysteria2 / TUIC，请务必确认客户端内核已启用 Mihomo，切勿使用已停更的历史原版 Clash 客户端。'
+          : '标准协议在 Mihomo 客户端中均原生兼容，同样建议使用活跃维护的 Mihomo 生态客户端以获得更好的 DNS 与 TUN 体验。';
+
+      out.innerHTML = `<strong>推荐方案：</strong>${recMap[os]}<br/><span style="color:var(--ink-secondary);font-size:0.84rem;">${protoNote}</span>`;
+    }
+    ['cc-os', 'cc-proto'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', updateCompat);
+    });
+    updateCompat();
+  </script>
+</RankingLayout>

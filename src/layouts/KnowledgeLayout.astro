@@ -1,0 +1,81 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/navigation/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@components/seo/SeoHead.astro';
+import { TECH_SIDEBAR_NAV, AIRPORT_SIDEBAR_NAV } from '@data/site-config';
+
+export interface Props {
+  title: string;
+  description: string;
+  kicker?: string;
+  lead?: string;
+  sidebarType?: 'tech' | 'airport';
+  breadcrumbs: BreadcrumbItem[];
+  updatedDate?: string;
+  keywords?: string[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  kicker = 'CLASH KNOWLEDGE ATLAS',
+  lead,
+  sidebarType = 'tech',
+  breadcrumbs,
+  updatedDate,
+  keywords,
+  jsonLd,
+} = Astro.props;
+
+const sidebar = sidebarType === 'tech' ? TECH_SIDEBAR_NAV : AIRPORT_SIDEBAR_NAV;
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  updatedDate={updatedDate}
+  keywords={keywords}
+  jsonLd={jsonLd}
+>
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+    <div class="split-docs">
+      <aside class="docs-sidebar sticky-aside" aria-label="栏目导航">
+        {sidebar.map((group) => (
+          <div>
+            <div class="docs-nav-title">{group.heading}</div>
+            <ul class="docs-nav-list">
+              {group.items.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={currentPath === item.href ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </aside>
+
+      <div>
+        <header style="padding-bottom:var(--space-6);margin-bottom:var(--space-6);border-bottom:2px solid var(--border-strong);">
+          <div class="editorial-kicker">{kicker}</div>
+          <h1 style="margin:var(--space-3) 0 var(--space-4);">{title}</h1>
+          {lead && <p class="lead-text" style="margin-bottom:var(--space-3);">{lead}</p>}
+          {updatedDate && (
+            <div style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ink-muted);">
+              最后修订：{updatedDate}
+            </div>
+          )}
+        </header>
+        <slot />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

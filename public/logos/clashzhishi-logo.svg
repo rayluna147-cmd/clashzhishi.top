@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" width="240" height="48" fill="none">
+  <rect x="2" y="4" width="40" height="40" rx="3" fill="#194D3B" stroke="#171C19" stroke-width="1.5"/>
+  <path d="M11 15H33M11 24H26M11 33H33" stroke="#F8F6F1" stroke-width="2" stroke-linecap="square"/>
+  <circle cx="30" cy="24" r="3.2" fill="#A84A2F" stroke="#F8F6F1" stroke-width="1.5"/>
+  <text x="54" y="25" font-family="Georgia, 'Noto Serif SC', serif" font-size="18" font-weight="700" fill="#171C19" letter-spacing="0.5">CLASH ZHISHI</text>
+  <text x="54" y="39" font-family="monospace" font-size="9.5" fill="#667069" letter-spacing="1.6">CLASH KNOWLEDGE ATLAS</text>
+</svg>

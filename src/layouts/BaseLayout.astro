@@ -1,0 +1,65 @@
+---
+import '@styles/tokens.css';
+import '@styles/typography.css';
+import '@styles/global.css';
+import '@styles/layout.css';
+import '@styles/components.css';
+import '@styles/responsive.css';
+
+import SeoHead, { type BreadcrumbItem } from '@components/seo/SeoHead.astro';
+import SiteHeader from '@components/navigation/SiteHeader.astro';
+import SiteFooter from '@components/layout/SiteFooter.astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  pubDate?: string;
+  updatedDate?: string;
+  keywords?: string[];
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <SeoHead {...props} />
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main-content">
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <script>
+      // Enhance all <pre> code blocks with one-click copy button
+      document.querySelectorAll('pre').forEach((pre) => {
+        if (pre.querySelector('.code-copy-btn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = '复制';
+        btn.setAttribute('aria-label', '复制代码');
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(code.trim());
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = '复制'), 1600);
+          } catch {
+            btn.textContent = '复制失败';
+            setTimeout(() => (btn.textContent = '复制'), 1600);
+          }
+        });
+        pre.appendChild(btn);
+      });
+    </script>
+  </body>
+</html>

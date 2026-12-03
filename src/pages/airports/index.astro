@@ -1,0 +1,134 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { AIRPORT_BRANDS, getVerifiedBrands } from '@data/airports/brands';
+import { AIRPORT_PLANS, calculatePricePer100GB, getPlansByBrandId } from '@data/airports/plans';
+import { SITE_CONFIG } from '@data/site-config';
+
+const verifiedBrands = getVerifiedBrands();
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐与品牌中心' },
+];
+---
+
+<KnowledgeLayout
+  title="机场推荐与品牌消费决策中心"
+  description="2026 六家已核验月付 Clash 机场综合榜单（光年梯、极连云、快狸、速界、边缘节点、可信云），公开打折前原价、每月流量、专属优惠码与直达入口。"
+  kicker="SECTION 07 / AIRPORT DECISION CENTER"
+  lead="把机场选择从模糊口号变成透明账本：先看折前原价与每 100GB 单价，再叠加优惠码月付试水。"
+  sidebarType="airport"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['机场推荐', '光年梯', '极连云', '快狸', '速界', '边缘节点', '可信云']}
+>
+  <div class="disclosure-box" style="margin-bottom:var(--space-8);">
+    <strong>商业披露与实录状态：</strong>{SITE_CONFIG.disclosureShort}
+    当前数据库共登记 <strong>{AIRPORT_BRANDS.length}</strong> 家品牌，其中 <strong>{verifiedBrands.length}</strong> 家已完成实付报价、优惠码与跳转入口核验（已录入 <strong>{AIRPORT_PLANS.length}</strong> 条月付套餐）。
+  </div>
+
+  <!-- Top 6 Verified Ranked Table -->
+  <section class="dossier-panel" style="margin-bottom:var(--space-10);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:var(--space-5);padding-bottom:var(--space-4);border-bottom:1px solid var(--border-default);">
+      <div>
+        <div class="section-index">TOP 6 VERIFIED RANKING / 综合排名 1–6 名</div>
+        <h2 style="margin:4px 0 0;font-size:1.5rem;">本期六家实录月付机场总榜</h2>
+      </div>
+      <a href="/airports/reviews/top-6-clash-airports-ranking/" class="btn btn-primary btn-sm">阅读 5000 字六家深度横评 →</a>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>名次</th>
+            <th>品牌</th>
+            <th>折前月付</th>
+            <th>每月流量</th>
+            <th>每 100GB 单价</th>
+            <th>专属优惠码</th>
+            <th>评测与入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {verifiedBrands.map((b, idx) => {
+            const p = getPlansByBrandId(b.brandId)[0];
+            const per100 = p ? calculatePricePer100GB(p).unitPrice : null;
+            return (
+              <tr>
+                <td>
+                  <span class={`badge ${idx === 0 ? 'badge-terracotta' : idx < 3 ? 'badge-forest' : 'badge-neutral'}`}>
+                    第 {idx + 1} 名
+                  </span>
+                </td>
+                <td style="font-weight:700;">
+                  <a href={`/airports/brands/${b.slug}/`} style="color:var(--ink-primary);">{b.name}</a>
+                </td>
+                <td class="font-mono tabular-nums">¥{p?.price ?? '--'} / 月</td>
+                <td class="font-mono tabular-nums">{p?.monthlyTraffic ?? '--'} GB</td>
+                <td class="font-mono tabular-nums" style="color:var(--brand-forest);font-weight:700;">
+                  {per100 !== null ? `¥${per100.toFixed(2)}` : '--'}
+                </td>
+                <td>
+                  <code style="background:var(--accent-copper-tint);color:var(--accent-copper);padding:2px 6px;font-weight:700;font-size:var(--text-xs);">
+                    {p?.discountCode ?? '--'}
+                  </code>
+                </td>
+                <td style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href={`/airports/reviews/${b.slug}/`} class="btn btn-subtle btn-sm">评测</a>
+                  {b.promotionUrl && (
+                    <a
+                      href={b.promotionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored nofollow"
+                      class={`btn btn-sm ${idx === 0 ? 'btn-terracotta' : 'btn-primary'}`}
+                    >
+                      直达官网 ↗
+                    </a>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section style="margin-bottom:var(--space-10);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">07.1 / DECISION MODULES</div>
+        <h2 class="section-header-title">核心选型工具与入口</h2>
+      </div>
+    </div>
+    <div class="ruled-grid-2">
+      <div>
+        <span class="badge badge-terracotta" style="margin-bottom:8px;">DEEP REVIEW</span>
+        <h3 style="margin:0 0 8px;font-size:1.2rem;">
+          <a href="/airports/reviews/top-6-clash-airports-ranking/">六家机场 5000 字深度横评与排名原因拆解</a>
+        </h3>
+        <p style="font-size:var(--text-sm);margin-bottom:12px;">说透为什么光年梯第一、极连云第二、快狸第三、速界第四、边缘节点第五、可信云第六，以及各自适合什么人。</p>
+        <a href="/airports/reviews/top-6-clash-airports-ranking/" class="section-header-link">立即阅读 →</a>
+      </div>
+      <div>
+        <span class="badge badge-forest" style="margin-bottom:8px;">DATABASE</span>
+        <h3 style="margin:0 0 8px;font-size:1.2rem;"><a href="/airports/brands/">机场品牌数据库大全（{AIRPORT_BRANDS.length} 家）</a></h3>
+        <p style="font-size:var(--text-sm);margin-bottom:12px;">支持按核验状态筛选已核验 6 家主力与待核验候选品牌档案。</p>
+        <a href="/airports/brands/" class="section-header-link">浏览品牌目录 →</a>
+      </div>
+      <div>
+        <span class="badge badge-copper" style="margin-bottom:8px;">CALCULATORS</span>
+        <h3 style="margin:0 0 8px;font-size:1.2rem;"><a href="/tools/">预算选择器与流量需求计算器</a></h3>
+        <p style="font-size:var(--text-sm);margin-bottom:12px;">直连 6 家已核验月付套餐库，按预算和流量实时筛选匹配方案。</p>
+        <a href="/tools/" class="section-header-link">启动交互工具 →</a>
+      </div>
+      <div>
+        <span class="badge badge-neutral" style="margin-bottom:8px;">COMPARISON</span>
+        <h3 style="margin:0 0 8px;font-size:1.2rem;"><a href="/airports/compare/">多套餐横向价格对比台</a></h3>
+        <p style="font-size:var(--text-sm);margin-bottom:12px;">并排对比六家已核验月付套餐，也可自由添加其他备选套餐实时折算。</p>
+        <a href="/airports/compare/" class="section-header-link">打开套餐对比 →</a>
+      </div>
+    </div>
+  </section>
+</KnowledgeLayout>

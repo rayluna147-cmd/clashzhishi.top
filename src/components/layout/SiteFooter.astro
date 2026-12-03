@@ -1,0 +1,72 @@
+---
+import { SITE_CONFIG } from '@data/site-config';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <div>
+            <div style="font-family:var(--font-serif);font-size:1.1rem;font-weight:700;letter-spacing:0.04em;">
+              {SITE_CONFIG.brand}
+            </div>
+            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-inverse-muted);letter-spacing:0.12em;">
+              {SITE_CONFIG.englishSubtitle}
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.875rem;color:var(--ink-inverse-muted);line-height:1.7;margin-bottom:14px;">
+          独立的中文 Clash / Mihomo 技术知识百科与机场品牌资料库。坚持区分官方文档、本站分析与商业合作披露，帮助读者理解底层网络代理技术并理性决策。
+        </p>
+        <p style="font-size:0.78rem;color:#9eb0a5;line-height:1.6;margin:0;">
+          {SITE_CONFIG.disclosureShort}
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Clash 技术百科</h3>
+        <ul class="footer-links">
+          <li><a href="/clash/">Clash 百科总览</a></li>
+          <li><a href="/clash/mihomo/">Mihomo 内核详解</a></li>
+          <li><a href="/config/">YAML 配置字段百科</a></li>
+          <li><a href="/rules/">分流规则系统</a></li>
+          <li><a href="/dns/">DNS 与 Fake-IP 原理</a></li>
+          <li><a href="/tun/">TUN 虚拟网卡技术</a></li>
+          <li><a href="/clients/">客户端兼容性中心</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">机场品牌与决策</h3>
+        <ul class="footer-links">
+          <li><a href="/airports/">机场推荐中心</a></li>
+          <li><a href="/airports/brands/">机场品牌数据库</a></li>
+          <li><a href="/airports/ranking/">多维度排行榜</a></li>
+          <li><a href="/airports/compare/">套餐价格对比</a></li>
+          <li><a href="/airports/reviews/">深度评测档案</a></li>
+          <li><a href="/tools/">预算与流量计算器</a></li>
+          <li><a href="/airports/compatibility/">Clash 订阅兼容查询</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">指南与索引</h3>
+        <ul class="footer-links">
+          <li><a href="/guides/">使用指南大全</a></li>
+          <li><a href="/clash/terminology/">技术术语词典</a></li>
+          <li><a href="/search/">全站检索</a></li>
+          <li><a href="/sitemap/">HTML 站点地图</a></li>
+          <li><a href="/rss.xml">RSS 订阅源</a></li>
+          <li><a href="/sitemap-index.xml">XML Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 {SITE_CONFIG.brand} ({SITE_CONFIG.name}) · {SITE_CONFIG.domain}</div>
+      <div>独立技术出版物 · 最后更新：{SITE_CONFIG.lastUpdated}</div>
+    </div>
+  </div>
+</footer>

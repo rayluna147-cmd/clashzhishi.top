@@ -1,0 +1,266 @@
+---
+import BrandLayout from '@layouts/BrandLayout.astro';
+import { AIRPORT_BRANDS } from '@data/airports/brands';
+import {
+  BILLING_CYCLE_LABELS,
+  calculateMonthlyAveragePrice,
+  calculatePricePer100GB,
+  getPlansByBrandId,
+} from '@data/airports/plans';
+
+export function getStaticPaths() {
+  return AIRPORT_BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const plans = getPlansByBrandId(brand.brandId);
+const isVerified = brand.verificationStatus === 'verified';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '品牌数据库', href: '/airports/brands/' },
+  { name: brand.name },
+];
+---
+
+<BrandLayout
+  title={`${brand.name} (${brand.englishName}) — 机场品牌独立档案`}
+  description={`${brand.name}独立资料档案：查看官方核验状态、套餐价格与计费周期、线路信息、节点地区、Clash / Mihomo 兼容性、已知限制与资料来源。`}
+  breadcrumbs={breadcrumbs}
+  noindex={!isVerified}
+  updatedDate={brand.updatedAt}
+>
+  <!-- 01. 品牌 Logo 与品牌名称 -->
+  <header style="padding-bottom:var(--space-6);margin-bottom:var(--space-8);border-bottom:2px solid var(--border-strong);">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div
+          style="width:56px;height:56px;background:var(--bg-subtle);border:1.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:1.35rem;font-weight:700;color:var(--brand-forest);"
+          aria-hidden="true"
+        >
+          {brand.logo ? <img src={brand.logo} alt={`${brand.name} Logo`} width="48" height="48" /> : brand.name.slice(0, 1)}
+        </div>
+        <div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">
+            <span class="font-mono" style="font-size:var(--text-xs);color:var(--ink-muted);">ARCHIVE {brand.brandId}</span>
+            <span class={`badge ${isVerified ? 'badge-forest' : 'badge-copper'}`}>
+              {isVerified ? '官方资料已核验' : '待核验候选品牌 · 暂不收录 Sitemap'}
+            </span>
+            {brand.isFeaturedPartner && <span class="badge badge-terracotta">重点合作展示品牌</span>}
+          </div>
+          <h1 style="margin:0;font-size:clamp(1.8rem,3vw,2.6rem);">
+            {brand.name} <span style="font-size:0.55em;font-weight:400;color:var(--ink-muted);font-family:var(--font-mono);">{brand.englishName}</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- 16 & 17. 官方入口 & 推广入口 -->
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        {brand.website ? (
+          <a href={brand.website} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-secondary btn-sm">
+            官方入口 ↗
+          </a>
+        ) : (
+          <span class="btn btn-subtle btn-sm" style="cursor:default;opacity:0.75;">官方入口：待核验</span>
+        )}
+        {brand.promotionUrl ? (
+          <a href={brand.promotionUrl} target="_blank" rel="noopener noreferrer sponsored nofollow" class="btn btn-primary btn-sm">
+            合作推广入口（已披露） ↗
+          </a>
+        ) : (
+          <span class="btn btn-subtle btn-sm" style="cursor:default;opacity:0.75;">推广入口：未配置</span>
+        )}
+      </div>
+    </div>
+  </header>
+
+  {brand.partnerDisclosure && (
+    <div class="disclosure-box" style="margin-bottom:var(--space-8);">
+      <strong>商业合作披露：</strong>{brand.partnerDisclosure}
+    </div>
+  )}
+
+  <div class="split-brand-dossier">
+    <div style="display:flex;flex-direction:column;gap:var(--space-8);">
+      <!-- 02. 品牌简介 -->
+      <section class="paper-panel">
+        <div class="section-index" style="margin-bottom:6px;">02 / OVERVIEW</div>
+        <h2 style="margin:0 0 var(--space-3);font-size:1.35rem;">品牌简介</h2>
+        <p style="margin:0;color:var(--ink-primary);">{brand.introduction}</p>
+      </section>
+
+      <!-- 04 & 05. 套餐价格 + 流量和计费周期 -->
+      <section class="paper-panel">
+        <div class="section-index" style="margin-bottom:6px;">04–05 / PLANS &amp; BILLING</div>
+        <h2 style="margin:0 0 var(--space-3);font-size:1.35rem;">套餐价格、流量与计费周期</h2>
+        {plans.length > 0 ? (
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>套餐名称</th>
+                  <th>计费周期</th>
+                  <th>实付总价</th>
+                  <th>月均折算</th>
+                  <th>流量额度</th>
+                  <th>每 100GB 单价</th>
+                  <th>设备限制</th>
+                </tr>
+              </thead>
+              <tbody>
+                {plans.map((p) => {
+                  const monthlyAvg = calculateMonthlyAveragePrice(p);
+                  const per100 = calculatePricePer100GB(p);
+                  return (
+                    <tr>
+                      <td style="font-weight:600;">{p.planName}</td>
+                      <td>{BILLING_CYCLE_LABELS[p.billingCycle]}</td>
+                      <td class="font-mono tabular-nums">¥{p.price}</td>
+                      <td class="font-mono tabular-nums">{monthlyAvg !== null ? `¥${monthlyAvg}/月` : '一次性不混算'}</td>
+                      <td class="font-mono tabular-nums">
+                        {p.monthlyTraffic ? `${p.monthlyTraffic} GB/月` : p.totalTraffic ? `${p.totalTraffic} GB 总量` : '待核验'}
+                      </td>
+                      <td class="font-mono tabular-nums">{per100.unitPrice !== null ? `¥${per100.unitPrice}` : '未知'}</td>
+                      <td>{p.deviceLimit}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div style="background:var(--bg-paper);border:1px dashed var(--border-default);padding:var(--space-5);font-size:var(--text-sm);color:var(--ink-secondary);">
+            <strong>套餐数据待补充核验：</strong>尚未录入「{brand.name}」经官方核验的实付价格与流量套餐表。本站严格禁止编造或推测价格。若您已有该品牌官方报价，可使用 <a href="/airports/compare/" style="color:var(--brand-forest);text-decoration:underline;">套餐对比台</a> 或 <a href="/tools/" style="color:var(--brand-forest);text-decoration:underline;">月均成本计算器</a> 手动输入折算。
+          </div>
+        )}
+      </section>
+
+      <!-- 06 & 07 & 08. 线路信息、节点地区、客户端兼容性 -->
+      <section class="ruled-grid-3">
+        <div>
+          <div class="section-index" style="margin-bottom:6px;">06 / LINES</div>
+          <h3 style="margin:0 0 8px;font-size:1.08rem;">线路信息</h3>
+          <p style="font-size:var(--text-sm);margin:0;">{brand.lineInformation}</p>
+        </div>
+        <div>
+          <div class="section-index" style="margin-bottom:6px;">07 / REGIONS</div>
+          <h3 style="margin:0 0 8px;font-size:1.08rem;">节点地区</h3>
+          {brand.supportedRegions.length > 0 ? (
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              {brand.supportedRegions.map((r) => <span class="badge badge-neutral">{r}</span>)}
+            </div>
+          ) : (
+            <p style="font-size:var(--text-sm);margin:0;color:var(--ink-muted);">未知（待核验真实节点清单）</p>
+          )}
+        </div>
+        <div>
+          <div class="section-index" style="margin-bottom:6px;">08 / CLIENTS</div>
+          <h3 style="margin:0 0 8px;font-size:1.08rem;">客户端兼容性</h3>
+          <ul style="margin:0;padding-left:18px;font-size:var(--text-sm);">
+            {brand.supportedClients.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <!-- 09 & 10 & 11. 特点、已知限制、适用人群 -->
+      <section class="grid-2">
+        <div class="paper-panel">
+          <div class="section-index" style="margin-bottom:6px;">09 / FEATURES</div>
+          <h3 style="margin:0 0 10px;font-size:1.15rem;">品牌特点</h3>
+          <ul style="margin:0;padding-left:18px;font-size:var(--text-sm);color:var(--ink-secondary);">
+            {brand.features.map((item) => <li style="margin-bottom:6px;">{item}</li>)}
+          </ul>
+        </div>
+        <div class="paper-panel">
+          <div class="section-index" style="margin-bottom:6px;">10 / LIMITATIONS</div>
+          <h3 style="margin:0 0 10px;font-size:1.15rem;">已知限制与风险提示</h3>
+          <ul style="margin:0;padding-left:18px;font-size:var(--text-sm);color:var(--ink-secondary);">
+            {brand.limitations.map((item) => <li style="margin-bottom:6px;">{item}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <!-- 11 & 12. 适用人群 & 本站独立分析 -->
+      <section class="dossier-panel">
+        <div class="section-index" style="margin-bottom:6px;">11–12 / INDEPENDENT ANALYSIS</div>
+        <h2 style="margin:0 0 var(--space-3);font-size:1.35rem;">适用人群与本站独立分析</h2>
+        <p style="font-size:var(--text-sm);margin-bottom:var(--space-3);">
+          <strong>适用人群：</strong>{brand.suitableFor.join('；')}
+        </p>
+        <p style="font-size:var(--text-sm);margin:0;color:var(--ink-primary);">{brand.editorialAnalysis}</p>
+      </section>
+
+      <!-- 13. 常见问题 -->
+      <section>
+        <div class="section-index" style="margin-bottom:6px;">13 / FAQ</div>
+        <h2 style="margin:0 0 var(--space-4);font-size:1.35rem;">常见问题</h2>
+        <div class="faq-list">
+          {brand.faq.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <div class="faq-answer">{item.a}</div>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: 03 基本资料 + 14 资料来源 + 15 更新时间 -->
+    <aside class="sticky-aside" style="display:flex;flex-direction:column;gap:var(--space-6);">
+      <div class="dossier-panel">
+        <div class="section-index" style="margin-bottom:8px;">03 / BASIC PROFILE</div>
+        <h3 style="margin:0 0 var(--space-4);font-size:1.15rem;">品牌基本资料</h3>
+        <dl style="margin:0;font-size:var(--text-sm);display:grid;gap:12px;">
+          <div>
+            <dt class="font-mono" style="font-size:11px;color:var(--ink-muted);">品牌定位</dt>
+            <dd style="margin:2px 0 0;font-weight:600;">{brand.brandPositioning}</dd>
+          </div>
+          <div>
+            <dt class="font-mono" style="font-size:11px;color:var(--ink-muted);">运营历史</dt>
+            <dd style="margin:2px 0 0;">{brand.operationHistory}</dd>
+          </div>
+          <div>
+            <dt class="font-mono" style="font-size:11px;color:var(--ink-muted);">最近核验日期</dt>
+            <dd style="margin:2px 0 0;" class="font-mono">{brand.lastVerifiedAt ?? '尚未完成核验'}</dd>
+          </div>
+          <div>
+            <dt class="font-mono" style="font-size:11px;color:var(--ink-muted);">15 / 档案更新时间</dt>
+            <dd style="margin:2px 0 0;" class="font-mono">{brand.updatedAt}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="paper-panel">
+        <div class="section-index" style="margin-bottom:8px;">14 / OFFICIAL SOURCES</div>
+        <h3 style="margin:0 0 var(--space-3);font-size:1.1rem;">资料来源记录</h3>
+        <ul style="margin:0;padding-left:18px;font-size:var(--text-xs);color:var(--ink-secondary);">
+          {brand.officialSources.map((src) => (
+            <li style="margin-bottom:6px;">
+              {src.url ? (
+                <a href={src.url} target="_blank" rel="noopener noreferrer nofollow" style="color:var(--brand-forest);text-decoration:underline;">
+                  {src.label}
+                </a>
+              ) : (
+                <span>{src.label}</span>
+              )}
+              {src.note && <span style="color:var(--ink-muted);">（{src.note}）</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="paper-panel">
+        <div class="toc-title">相关工具与页面</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="/airports/brands/" class="btn btn-subtle btn-sm">← 返回全部品牌目录</a>
+          <a href="/airports/ranking/" class="btn btn-subtle btn-sm">查看客观排行榜说明</a>
+          <a href="/tools/" class="btn btn-primary btn-sm">使用预算与流量计算器</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</BrandLayout>

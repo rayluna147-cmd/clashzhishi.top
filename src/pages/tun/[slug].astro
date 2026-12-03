@@ -1,0 +1,46 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles', ({ data }) => !data.draft && data.category === 'TUN 网络');
+  return posts.map((post) => ({
+    params: { slug: post.slug.replace(/^tun-/, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await post.render();
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'TUN 网络', href: '/tun/' },
+  { name: post.data.title },
+];
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  category={post.data.category}
+  tags={post.data.tags}
+  author={post.data.author}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  directAnswer={post.data.directAnswer}
+  applicableVersion={post.data.applicableVersion}
+  readingTimeMinutes={post.data.readingTimeMinutes}
+  headings={headings}
+  breadcrumbs={breadcrumbs}
+  references={post.data.references}
+  faq={post.data.faq}
+  relatedLinks={[
+    { title: 'TUN 网络总览', href: '/tun/', tag: 'TUN 网络' },
+    { title: 'DNS 与 Fake-IP 原理', href: '/dns/', tag: 'DNS 技术' },
+    { title: 'Clash Verge Rev 服务模式说明', href: '/clients/clash-verge-rev/', tag: '客户端' },
+  ]}
+  keywords={post.data.keywords}
+>
+  <Content />
+</ArticleLayout>

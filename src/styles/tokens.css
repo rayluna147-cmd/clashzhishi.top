@@ -1,0 +1,105 @@
+/* ==========================================================================
+   CLASH ZHISHI — Design Tokens
+   Style: Independent Technical Editorial
+   ========================================================================== */
+
+:root {
+  /* Paper & Surface Palette */
+  --bg-paper: #f8f6f1;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #efece4;
+  --bg-inset: #e7e3d9;
+  --bg-code: #f3f0e8;
+  --bg-dark: #151c18;
+  --bg-dark-elevated: #1e2823;
+
+  /* Ink & Text Palette */
+  --ink-primary: #171c19;
+  --ink-secondary: #3f4842;
+  --ink-muted: #667069;
+  --ink-faint: #8c958e;
+  --ink-inverse: #f8f6f1;
+  --ink-inverse-muted: #b8c2bc;
+
+  /* Brand & Accent Palette */
+  --brand-forest: #194d3b;
+  --brand-forest-hover: #12392b;
+  --brand-forest-tint: #e4efe9;
+  --brand-forest-border: #b8d3c5;
+
+  --accent-terracotta: #a84a2f;
+  --accent-terracotta-tint: #f8eae5;
+  --accent-terracotta-border: #e2bfb4;
+
+  --accent-copper: #8a6420;
+  --accent-copper-tint: #f6efe0;
+  --accent-copper-border: #dfd0ac;
+
+  /* Semantic Status */
+  --status-verified-bg: #e4efe9;
+  --status-verified-ink: #164836;
+  --status-pending-bg: #f6efe0;
+  --status-pending-ink: #7a5718;
+  --status-warning-bg: #f8eae5;
+  --status-warning-ink: #963d24;
+
+  /* Editorial Hairlines & Borders */
+  --border-strong: #171c19;
+  --border-default: #d6d0c4;
+  --border-subtle: #e6e1d7;
+
+  /* Typography */
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  --font-sans: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 2rem;        /* 32px */
+  --text-4xl: 2.625rem;    /* 42px */
+  --text-5xl: 3.25rem;     /* 52px */
+
+  /* Leading */
+  --leading-tight: 1.22;
+  --leading-snug: 1.4;
+  --leading-normal: 1.72;
+  --leading-relaxed: 1.85;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Layout Constraints */
+  --container-max: 1280px;
+  --container-narrow: 860px;
+  --container-reading: 740px;
+  --header-height: 70px;
+
+  /* Radii — Restrained editorial geometry */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Subtle elevation */
+  --shadow-subtle: 0 1px 2px rgba(23, 28, 25, 0.04);
+  --shadow-card: 0 4px 16px rgba(23, 28, 25, 0.05);
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}

@@ -1,0 +1,97 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const ruleArticles = await getCollection('articles', ({ data }) => !data.draft && data.category === '规则系统');
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '规则系统' },
+];
+
+const ruleTypes = [
+  { syntax: 'DOMAIN,www.example.com,PROXY', desc: '仅精确匹配完全一致的主机名', dnsTrigger: '否', href: '/rules/domain/' },
+  { syntax: 'DOMAIN-SUFFIX,google.com,PROXY', desc: '匹配主域名及其所有子域名（如 docs.google.com）', dnsTrigger: '否', href: '/rules/domain-suffix/' },
+  { syntax: 'DOMAIN-KEYWORD,openai,PROXY', desc: '域名包含指定子串即命中，易误伤，建议克制使用', dnsTrigger: '否', href: '/rules/domain-keyword/' },
+  { syntax: 'RULE-SET,cn-domain,DIRECT', desc: '引用 rule-providers 定义的外部规则集合', dnsTrigger: '取决于 behavior', href: '/rules/rule-set/' },
+  { syntax: 'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve', desc: '匹配 IPv4 网段；加 no-resolve 避免触发本地 DNS', dnsTrigger: '不加则触发', href: '/rules/ip-cidr/' },
+  { syntax: 'GEOIP,CN,DIRECT,no-resolve', desc: '基于 GeoIP 数据库按国家/地区代码分流', dnsTrigger: '不加则触发', href: '/rules/geoip/' },
+  { syntax: 'MATCH,PROXY', desc: '兜底规则，必须位于规则表最底部', dnsTrigger: '否', href: '/rules/priority/' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash / Mihomo 分流规则系统"
+  description="系统解析 Clash 规则语法、自上而下匹配优先级、DOMAIN 与 DOMAIN-SUFFIX 区别、IP-CIDR 的 no-resolve 机制与 RULE-SET 模块化治理。"
+  kicker="SECTION 03 / ROUTING RULES"
+  lead="Clash 的分流能力本质上是一张自上而下按顺序求值的决策表。写好规则的关键在于顺序规划、避免无谓的本地 DNS 触发以及善用 RULE-SET。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash 规则', 'Clash 分流规则', 'DOMAIN-SUFFIX', 'IP-CIDR', 'RULE-SET']}
+>
+  <figure class="paper-panel" style="margin:0 0 var(--space-8);">
+    <img
+      src="/images/diagrams/rule-matching.svg"
+      alt="Clash 规则自上而下匹配优先级流程图"
+      width="860"
+      height="240"
+    />
+    <figcaption style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--ink-muted);font-family:var(--font-mono);">
+      图 04：标准规则求值管线（域名规则前置 → RULE-SET → IP/GeoIP 规则 → MATCH 兜底）
+    </figcaption>
+  </figure>
+
+  <section style="margin-bottom:var(--space-10);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">03.1 / SYNTAX MATRIX</div>
+        <h2 class="section-header-title">核心规则类型速查表</h2>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>标准语法示例</th>
+            <th>作用说明</th>
+            <th>是否触发 DNS</th>
+            <th>专题</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ruleTypes.map((r) => (
+            <tr>
+              <td class="font-mono" style="font-size:var(--text-xs);color:var(--brand-forest);">{r.syntax}</td>
+              <td style="font-size:var(--text-sm);">{r.desc}</td>
+              <td><span class="badge badge-neutral">{r.dnsTrigger}</span></td>
+              <td><a href={r.href} class="section-header-link">详解 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {ruleArticles.length > 0 && (
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-index">03.2 / DEEP DIVES</div>
+          <h2 class="section-header-title">规则专题文章</h2>
+        </div>
+      </div>
+      <div class="ruled-grid-2">
+        {ruleArticles.map((post) => (
+          <article>
+            <h3 style="margin:0 0 8px;font-size:1.15rem;">
+              <a href={`/rules/${post.slug.replace(/^rules-/, '')}/`}>{post.data.title}</a>
+            </h3>
+            <p style="font-size:var(--text-sm);margin-bottom:12px;">{post.data.description}</p>
+            <a href={`/rules/${post.slug.replace(/^rules-/, '')}/`} class="section-header-link">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</KnowledgeLayout>

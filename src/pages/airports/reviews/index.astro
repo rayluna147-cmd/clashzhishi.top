@@ -1,0 +1,60 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const REVIEW_ORDER = [
+  'top-6-clash-airports-ranking',
+  'guangnianti',
+  'jilianyun',
+  'kuaili',
+  'sujie',
+  'bianyuan',
+  'kexinyun',
+  'guangsuyun',
+];
+
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort((a, b) => {
+  const ia = REVIEW_ORDER.indexOf(a.slug);
+  const ib = REVIEW_ORDER.indexOf(b.slug);
+  return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+});
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '深度评测档案' },
+];
+---
+
+<KnowledgeLayout
+  title="机场品牌深度评测档案"
+  description="长篇编辑式机场评测专栏，统一披露评测依据、商业合作关系、核验状态、Clash 兼容性与已知限制。"
+  kicker="LONG-FORM EDITORIAL REVIEWS"
+  lead="每一篇深度评测都严格区分“官方公开资料”、“本站独立分析”与“实际核验状态”，不伪造测速截图，不虚构用户评分。"
+  sidebarType="airport"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <div style="display:flex;flex-direction:column;gap:var(--space-6);">
+    {reviews.map((rev) => (
+      <article class="dossier-panel">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:var(--space-3);">
+          <span class="badge badge-terracotta">深度评测</span>
+          <span class={`badge ${rev.data.verificationStatus === 'verified' ? 'badge-forest' : 'badge-copper'}`}>
+            {rev.data.verificationStatus === 'verified' ? '已核验' : '待核验 / 评测框架'}
+          </span>
+          <span class="font-mono" style="font-size:11px;color:var(--ink-muted);">更新：{rev.data.updatedDate}</span>
+        </div>
+        <h2 style="margin:0 0 var(--space-2);font-size:1.45rem;">
+          <a href={`/airports/reviews/${rev.slug}/`}>{rev.data.title}</a>
+        </h2>
+        <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">{rev.data.description}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href={`/airports/reviews/${rev.slug}/`} class="btn btn-primary btn-sm">阅读深度评测 →</a>
+          <a href={`/airports/brands/${rev.data.brandSlug}/`} class="btn btn-subtle btn-sm">查看品牌档案</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</KnowledgeLayout>

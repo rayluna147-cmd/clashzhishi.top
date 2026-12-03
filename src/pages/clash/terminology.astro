@@ -1,0 +1,91 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { CLASH_TERMS } from '@data/clash/terms';
+import { SITE_CONFIG } from '@data/site-config';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'Clash 百科', href: '/clash/' },
+  { name: '技术术语词典' },
+];
+
+const definedTermSetSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: 'Clash / Mihomo 技术术语词典',
+  url: `${SITE_CONFIG.domain}/clash/terminology/`,
+  hasDefinedTerm: CLASH_TERMS.map((t) => ({
+    '@type': 'DefinedTerm',
+    name: `${t.term} (${t.english})`,
+    description: t.shortDef,
+  })),
+};
+
+const categories = ['全部', '内核与生态', '配置与分流', 'DNS 与路由', '机场与订阅'];
+---
+
+<KnowledgeLayout
+  title="Clash 与 Mihomo 技术术语词典"
+  description="收录 Mihomo、Fake-IP、Redir-Host、TUN、RULE-SET、Proxy Provider、DNS Hijack、no-resolve 与订阅覆写等高频术语的权威解释。"
+  kicker="GLOSSARY / DEFINED TERMS"
+  lead="面向中文读者的结构化网络代理术语索引，区分原版 Clash 历史概念与现代 Mihomo 内核实现。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  jsonLd={definedTermSetSchema}
+>
+  <div class="filter-bar">
+    <div class="field-group">
+      <label class="field-label" for="term-search">关键词筛选</label>
+      <input id="term-search" class="field-input" type="search" placeholder="输入术语，如 Fake-IP、Mihomo、TUN..." />
+    </div>
+    <div class="field-group" style="max-width:220px;">
+      <label class="field-label" for="term-cat">术语分类</label>
+      <select id="term-cat" class="field-select">
+        {categories.map((c) => <option value={c}>{c}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div id="term-list" style="display:flex;flex-direction:column;gap:var(--space-5);">
+    {CLASH_TERMS.map((t) => (
+      <article
+        class="paper-panel term-card"
+        id={t.slug}
+        data-category={t.category}
+        data-search={`${t.term} ${t.english} ${t.shortDef} ${t.detail}`.toLowerCase()}
+      >
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:var(--space-2);">
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:1.3rem;">{t.term}</h2>
+            <span class="font-mono" style="font-size:var(--text-xs);color:var(--ink-muted);">{t.english}</span>
+          </div>
+          <span class="badge badge-forest">{t.category}</span>
+        </div>
+        <p style="font-weight:600;color:var(--ink-primary);margin-bottom:var(--space-2);">{t.shortDef}</p>
+        <p style="font-size:var(--text-sm);margin-bottom:var(--space-3);">{t.detail}</p>
+        {t.relatedHref && (
+          <a href={t.relatedHref} class="section-header-link">深入阅读相关专题 →</a>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('term-search') as HTMLInputElement | null;
+    const catSelect = document.getElementById('term-cat') as HTMLSelectElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.term-card'));
+
+    function filterTerms() {
+      const q = (searchInput?.value ?? '').trim().toLowerCase();
+      const cat = catSelect?.value ?? '全部';
+      cards.forEach((card) => {
+        const matchCat = cat === '全部' || card.dataset.category === cat;
+        const matchQ = !q || (card.dataset.search ?? '').includes(q);
+        card.style.display = matchCat && matchQ ? '' : 'none';
+      });
+    }
+
+    searchInput?.addEventListener('input', filterTerms);
+    catSelect?.addEventListener('change', filterTerms);
+  </script>
+</KnowledgeLayout>

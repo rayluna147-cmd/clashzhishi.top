@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" fill="none" role="img" aria-label="Clash 与 Mihomo 内核、客户端、规则与出站架构图">
+  <rect width="860" height="320" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="28" y="34" font-family="monospace" font-size="11" fill="#194D3B" font-weight="700" letter-spacing="1.5">FIG 01 / CLASH &amp; MIHOMO ARCHITECTURE</text>
+  <line x1="28" y1="46" x2="832" y2="46" stroke="#E6E1D7"/>
+
+  <!-- Inbound -->
+  <rect x="36" y="78" width="168" height="170" fill="#F8F6F1" stroke="#171C19" stroke-width="1.5"/>
+  <text x="52" y="104" font-family="monospace" font-size="11" fill="#A84A2F" font-weight="700">01 INBOUND 入站</text>
+  <rect x="50" y="122" width="140" height="34" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="62" y="143" font-family="sans-serif" font-size="12" fill="#171C19">Mixed Port (HTTP/SOCKS)</text>
+  <rect x="50" y="166" width="140" height="34" fill="#E4EFE9" stroke="#194D3B"/>
+  <text x="62" y="187" font-family="sans-serif" font-size="12" fill="#194D3B" font-weight="600">TUN 虚拟网卡 (L3/L4)</text>
+  <text x="50" y="226" font-family="sans-serif" font-size="11" fill="#667069">接收系统代理或全局流量</text>
+
+  <!-- Arrow 1 -->
+  <path d="M204 163H246" stroke="#171C19" stroke-width="1.5"/>
+  <polygon points="246,158 256,163 246,168" fill="#171C19"/>
+
+  <!-- Core -->
+  <rect x="256" y="68" width="332" height="196" fill="#F8F6F1" stroke="#194D3B" stroke-width="2"/>
+  <text x="272" y="94" font-family="monospace" font-size="11" fill="#194D3B" font-weight="700">02 MIHOMO CORE (内核引擎)</text>
+
+  <rect x="272" y="110" width="142" height="62" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="284" y="132" font-family="sans-serif" font-size="12" font-weight="700" fill="#171C19">DNS 解析模块</text>
+  <text x="284" y="152" font-family="monospace" font-size="10.5" fill="#667069">Fake-IP / Redir-Host</text>
+
+  <rect x="430" y="110" width="142" height="62" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="442" y="132" font-family="sans-serif" font-size="12" font-weight="700" fill="#171C19">规则分流引擎</text>
+  <text x="442" y="152" font-family="monospace" font-size="10.5" fill="#667069">DOMAIN / IP / RULE-SET</text>
+
+  <rect x="272" y="186" width="300" height="58" fill="#E4EFE9" stroke="#B8D3C5"/>
+  <text x="284" y="208" font-family="sans-serif" font-size="12" font-weight="700" fill="#194D3B">策略组调度 (Proxy Groups)</text>
+  <text x="284" y="228" font-family="monospace" font-size="10.5" fill="#3F4842">select / url-test / fallback / load-balance</text>
+
+  <!-- Arrow 2 -->
+  <path d="M588 163H630" stroke="#171C19" stroke-width="1.5"/>
+  <polygon points="630,158 640,163 630,168" fill="#171C19"/>
+
+  <!-- Outbound -->
+  <rect x="640" y="78" width="184" height="170" fill="#F8F6F1" stroke="#171C19" stroke-width="1.5"/>
+  <text x="656" y="104" font-family="monospace" font-size="11" fill="#A84A2F" font-weight="700">03 OUTBOUND 出站</text>
+  <rect x="654" y="120" width="156" height="32" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="666" y="140" font-family="monospace" font-size="11.5" fill="#194D3B">DIRECT (直连目标)</text>
+  <rect x="654" y="160" width="156" height="32" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="666" y="180" font-family="monospace" font-size="11.5" fill="#171C19">PROXY (机场节点)</text>
+  <rect x="654" y="200" width="156" height="32" fill="#F8EAE5" stroke="#E2BFB4"/>
+  <text x="666" y="220" font-family="monospace" font-size="11.5" fill="#A84A2F">REJECT (拦截广告)</text>
+
+  <!-- Footer Note -->
+  <text x="36" y="294" font-family="sans-serif" font-size="11" fill="#667069">GUI 客户端（如 Clash Verge Rev、FlClash）负责界面管理与订阅拉取，实际网络转发由 Mihomo 内核执行。</text>
+</svg>

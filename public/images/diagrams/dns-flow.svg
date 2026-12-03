@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" fill="none" role="img" aria-label="Clash Fake-IP 与 Redir-Host DNS 解析流程图">
+  <rect width="860" height="300" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="28" y="34" font-family="monospace" font-size="11" fill="#194D3B" font-weight="700" letter-spacing="1.5">FIG 02 / DNS RESOLUTION: FAKE-IP VS REDIR-HOST</text>
+  <line x1="28" y1="46" x2="832" y2="46" stroke="#E6E1D7"/>
+
+  <!-- Fake-IP Track -->
+  <rect x="32" y="66" width="796" height="92" fill="#F8F6F1" stroke="#194D3B" stroke-width="1.5"/>
+  <text x="48" y="90" font-family="monospace" font-size="11" fill="#194D3B" font-weight="700">MODE A: FAKE-IP (低延迟 · 防 DNS 污染推荐)</text>
+  <rect x="48" y="104" width="160" height="38" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="60" y="127" font-family="sans-serif" font-size="11.5" fill="#171C19">1. 应用请求 example.com</text>
+  <path d="M208 123H238" stroke="#194D3B" stroke-width="1.5"/>
+  <polygon points="238,119 246,123 238,127" fill="#194D3B"/>
+  <rect x="246" y="104" width="210" height="38" fill="#E4EFE9" stroke="#194D3B"/>
+  <text x="258" y="127" font-family="sans-serif" font-size="11.5" fill="#194D3B">2. 内核立即返回 198.18.x.x</text>
+  <path d="M456 123H486" stroke="#194D3B" stroke-width="1.5"/>
+  <polygon points="486,119 494,123 486,127" fill="#194D3B"/>
+  <rect x="494" y="104" width="314" height="38" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="506" y="127" font-family="sans-serif" font-size="11.5" fill="#171C19">3. 查映射表还原域名 → 匹配规则 → 远端/本地解析</text>
+
+  <!-- Redir-Host Track -->
+  <rect x="32" y="176" width="796" height="92" fill="#F8F6F1" stroke="#A84A2F" stroke-width="1.5"/>
+  <text x="48" y="200" font-family="monospace" font-size="11" fill="#A84A2F" font-weight="700">MODE B: REDIR-HOST (返回真实 IP · 兼容部分特殊应用)</text>
+  <rect x="48" y="214" width="160" height="38" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="60" y="237" font-family="sans-serif" font-size="11.5" fill="#171C19">1. 应用请求 example.com</text>
+  <path d="M208 233H238" stroke="#A84A2F" stroke-width="1.5"/>
+  <polygon points="238,229 246,233 238,237" fill="#A84A2F"/>
+  <rect x="246" y="214" width="210" height="38" fill="#F8EAE5" stroke="#A84A2F"/>
+  <text x="258" y="237" font-family="sans-serif" font-size="11.5" fill="#A84A2F">2. 向上游并发查询真实 IP</text>
+  <path d="M456 233H486" stroke="#A84A2F" stroke-width="1.5"/>
+  <polygon points="486,229 494,233 486,237" fill="#A84A2F"/>
+  <rect x="494" y="214" width="314" height="38" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="506" y="237" font-family="sans-serif" font-size="11.5" fill="#171C19">3. 返回真实 IP → 嗅探/反查域名 → 规则分流</text>
+</svg>

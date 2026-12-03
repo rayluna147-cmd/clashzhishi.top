@@ -1,0 +1,93 @@
+---
+import { SITE_CONFIG } from '@data/site-config';
+
+export interface BreadcrumbItem {
+  name: string;
+  href?: string;
+}
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  pubDate?: string;
+  updatedDate?: string;
+  keywords?: string[];
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE_CONFIG.description,
+  canonicalPath,
+  ogType = 'website',
+  noindex = false,
+  pubDate,
+  updatedDate,
+  keywords = [],
+  breadcrumbs = [],
+  jsonLd,
+} = Astro.props;
+
+const pathname = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = new URL(pathname.endsWith('/') ? pathname : `${pathname}/`, SITE_CONFIG.domain).toString();
+const fullTitle = title.includes(SITE_CONFIG.name) ? title : `${title} | ${SITE_CONFIG.name} (${SITE_CONFIG.brand})`;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: `${SITE_CONFIG.name} (${SITE_CONFIG.brand})`,
+  url: SITE_CONFIG.domain,
+  logo: `${SITE_CONFIG.domain}/logos/clashzhishi-logo.svg`,
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          ...(item.href ? { item: new URL(item.href, SITE_CONFIG.domain).toString() } : {}),
+        })),
+      }
+    : null;
+
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const allSchemas = [orgSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...extraSchemas];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.name} RSS`} href="/rss.xml" />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large'} />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content={`${SITE_CONFIG.name} (${SITE_CONFIG.brand})`} />
+<meta property="og:locale" content={SITE_CONFIG.locale} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+{pubDate && <meta property="article:published_time" content={pubDate} />}
+{updatedDate && <meta property="article:modified_time" content={updatedDate} />}
+
+<!-- Twitter / Social -->
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+
+<!-- Structured Data -->
+{allSchemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

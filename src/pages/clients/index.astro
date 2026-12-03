@@ -1,0 +1,79 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { CLASH_CLIENTS } from '@data/clash/clients';
+import { SITE_CONFIG } from '@data/site-config';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端生态与兼容性' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash / Mihomo 客户端与订阅兼容性中心"
+  description="对比主流开源 Mihomo 图形客户端（Clash Verge Rev、FlClash）与原生内核 CLI，解析平台支持、订阅覆写方式与机场订阅兼容要点。"
+  kicker="SECTION 06 / CLIENT ECOSYSTEM"
+  lead="客户端负责界面、托盘、系统代理与订阅拉取，底层转发均由 Mihomo 内核执行。选择活跃维护的开源客户端是稳定体验的第一步。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash 客户端', 'Clash Verge Rev', 'FlClash', 'Mihomo 订阅兼容性']}
+>
+  <div style="display:flex;flex-direction:column;gap:var(--space-6);margin-bottom:var(--space-10);">
+    {CLASH_CLIENTS.map((c) => (
+      <article class="dossier-panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:var(--space-3);">
+          <div>
+            <h2 style="margin:0;font-size:1.45rem;">
+              <a href={c.detailHref}>{c.name}</a>
+            </h2>
+            <div style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ink-muted);margin-top:4px;">
+              内核：{c.core}
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            {c.platforms.map((p) => <span class="badge badge-forest">{p}</span>)}
+          </div>
+        </div>
+
+        <p style="color:var(--ink-primary);font-weight:500;margin-bottom:var(--space-3);">{c.positioning}</p>
+        <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">
+          <strong>订阅兼容能力：</strong>{c.subscriptionSupport}
+        </p>
+
+        <div class="grid-2" style="gap:var(--space-4);margin-bottom:var(--space-4);font-size:var(--text-sm);">
+          <div style="background:var(--bg-paper);padding:var(--space-4);border:1px solid var(--border-subtle);">
+            <div class="font-mono" style="font-size:var(--text-xs);color:var(--brand-forest);font-weight:700;margin-bottom:6px;">核心优势</div>
+            <ul style="margin:0;padding-left:18px;">
+              {c.highlights.map((h) => <li style="margin-bottom:4px;">{h}</li>)}
+            </ul>
+          </div>
+          <div style="background:var(--bg-paper);padding:var(--space-4);border:1px solid var(--border-subtle);">
+            <div class="font-mono" style="font-size:var(--text-xs);color:var(--accent-terracotta);font-weight:700;margin-bottom:6px;">注意事项</div>
+            <ul style="margin:0;padding-left:18px;">
+              {c.caveats.map((v) => <li style="margin-bottom:4px;">{v}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+          <a href={c.detailHref} class="btn btn-primary btn-sm">查看客户端技术详解</a>
+          <a href={c.repoUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-subtle btn-sm">
+            官方 GitHub 仓库 ↗
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="paper-panel">
+    <div class="editorial-kicker" style="margin-bottom:8px;">SUBSCRIPTION COMPATIBILITY</div>
+    <h2 style="margin:0 0 10px;">机场订阅与 Clash 客户端兼容性排查</h2>
+    <p style="font-size:var(--text-sm);margin-bottom:14px;">
+      当机场下发了 VLESS Reality、Hysteria2 或 TUIC 节点时，旧版已停更客户端会出现“不支持的代理类型”报错。切换到内置 Mihomo 内核的 Clash Verge Rev 或 FlClash 即可原生解析。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <a href="/clients/compatibility/" class="btn btn-secondary btn-sm">阅读客户端兼容性完整指南</a>
+      <a href="/airports/compatibility/" class="btn btn-subtle btn-sm">查询机场订阅兼容性</a>
+    </div>
+  </div>
+</KnowledgeLayout>

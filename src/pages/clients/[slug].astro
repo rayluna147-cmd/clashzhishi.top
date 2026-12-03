@@ -1,0 +1,46 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles', ({ data }) => !data.draft && data.category === '客户端');
+  return posts.map((post) => ({
+    params: { slug: post.slug.replace(/^clients-/, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await post.render();
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端', href: '/clients/' },
+  { name: post.data.title },
+];
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  category={post.data.category}
+  tags={post.data.tags}
+  author={post.data.author}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  directAnswer={post.data.directAnswer}
+  applicableVersion={post.data.applicableVersion}
+  readingTimeMinutes={post.data.readingTimeMinutes}
+  headings={headings}
+  breadcrumbs={breadcrumbs}
+  references={post.data.references}
+  faq={post.data.faq}
+  relatedLinks={[
+    { title: '客户端生态总览', href: '/clients/', tag: '客户端' },
+    { title: 'Clash 内核与客户端的区别', href: '/clash/core-vs-client/', tag: 'Clash 百科' },
+    { title: '机场 Clash 订阅兼容性查询', href: '/airports/compatibility/', tag: '机场中心' },
+  ]}
+  keywords={post.data.keywords}
+>
+  <Content />
+</ArticleLayout>

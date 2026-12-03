@@ -1,0 +1,207 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/navigation/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@components/seo/SeoHead.astro';
+import { SITE_CONFIG } from '@data/site-config';
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  category: string;
+  tags?: string[];
+  author?: string;
+  pubDate: string;
+  updatedDate: string;
+  directAnswer?: string;
+  applicableVersion?: string;
+  readingTimeMinutes?: number;
+  headings?: Heading[];
+  breadcrumbs: BreadcrumbItem[];
+  references?: { title: string; url: string; note?: string }[];
+  faq?: { q: string; a: string }[];
+  relatedLinks?: { title: string; href: string; tag?: string }[];
+  keywords?: string[];
+}
+
+const {
+  title,
+  description,
+  category,
+  tags = [],
+  author = SITE_CONFIG.author,
+  pubDate,
+  updatedDate,
+  directAnswer,
+  applicableVersion,
+  readingTimeMinutes = 5,
+  headings = [],
+  breadcrumbs,
+  references = [],
+  faq = [],
+  relatedLinks = [],
+  keywords = [],
+} = Astro.props;
+
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  author: { '@type': 'Organization', name: author },
+  publisher: {
+    '@type': 'Organization',
+    name: `${SITE_CONFIG.name} (${SITE_CONFIG.brand})`,
+    logo: { '@type': 'ImageObject', url: `${SITE_CONFIG.domain}/logos/clashzhishi-logo.svg` },
+  },
+  datePublished: pubDate,
+  dateModified: updatedDate,
+  inLanguage: 'zh-CN',
+};
+
+const schemas: Record<string, unknown>[] = [articleSchema];
+if (faq.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  keywords={keywords}
+  breadcrumbs={breadcrumbs}
+  jsonLd={schemas}
+>
+  <article class="container section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="split-main-aside">
+      <div>
+        <header style="padding-bottom:var(--space-6);margin-bottom:var(--space-6);border-bottom:2px solid var(--border-strong);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:var(--space-3);">
+            <span class="badge badge-forest">{category}</span>
+            {applicableVersion && <span class="badge badge-neutral">适用版本：{applicableVersion}</span>}
+          </div>
+          <h1 style="margin:0 0 var(--space-4);">{title}</h1>
+          <p class="lead-text" style="margin-bottom:var(--space-4);">{description}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:18px;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ink-muted);">
+            <span>作者：{author}</span>
+            <span>发布：{pubDate}</span>
+            <span>更新：{updatedDate}</span>
+            <span>预计阅读：{readingTimeMinutes} 分钟</span>
+          </div>
+        </header>
+
+        {directAnswer && (
+          <section class="direct-answer-box" aria-label="核心结论">
+            <div class="direct-answer-label">DIRECT ANSWER / 直接结论</div>
+            <p style="margin:0;color:var(--ink-primary);font-weight:500;">{directAnswer}</p>
+          </section>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {faq.length > 0 && (
+          <section style="margin-top:var(--space-10);">
+            <h2 style="margin-bottom:var(--space-4);">常见问题（FAQ）</h2>
+            <div class="faq-list">
+              {faq.map((item) => (
+                <details class="faq-item">
+                  <summary>{item.q}</summary>
+                  <div class="faq-answer">{item.a}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {references.length > 0 && (
+          <section class="paper-panel" style="margin-top:var(--space-10);">
+            <div class="editorial-kicker" style="margin-bottom:var(--space-3);">REFERENCES / 官方与参考资料</div>
+            <ul style="margin:0;padding-left:var(--space-5);font-size:var(--text-sm);">
+              {references.map((ref) => (
+                <li style="margin-bottom:8px;">
+                  <a href={ref.url} target="_blank" rel="noopener noreferrer nofollow" style="color:var(--brand-forest);text-decoration:underline;">
+                    {ref.title}
+                  </a>
+                  {ref.note && <span style="color:var(--ink-muted);"> — {ref.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {tags.length > 0 && (
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-6);">
+            {tags.map((tag) => (
+              <span class="badge badge-neutral">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside class="sticky-aside" aria-label="文章目录与关联推荐">
+        {tocItems.length > 0 && (
+          <div class="toc-box" style="margin-bottom:var(--space-8);">
+            <div class="toc-title">目录导航</div>
+            <ul class="toc-list">
+              {tocItems.map((h) => (
+                <li class={h.depth === 3 ? 'toc-depth-3' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {relatedLinks.length > 0 && (
+          <div class="paper-panel" style="margin-bottom:var(--space-6);">
+            <div class="toc-title">延伸阅读</div>
+            <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;">
+              {relatedLinks.map((link) => (
+                <li style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+                  {link.tag && <div style="font-family:var(--font-mono);font-size:11px;color:var(--brand-forest);margin-bottom:3px;">{link.tag}</div>}
+                  <a href={link.href} style="font-size:var(--text-sm);font-weight:600;color:var(--ink-primary);">
+                    {link.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="dossier-panel">
+          <div class="editorial-kicker" style="margin-bottom:8px;">DECISION TOOLS</div>
+          <h4 style="margin:0 0 8px;">正在挑选 Clash 兼容机场？</h4>
+          <p style="font-size:var(--text-sm);margin-bottom:14px;">
+            使用预算选择器、流量需求计算器与公开品牌数据库，按真实计费模式理性比价。
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="/tools/" class="btn btn-primary btn-sm">打开预算与流量工具</a>
+            <a href="/airports/brands/" class="btn btn-subtle btn-sm">浏览机场品牌数据库</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

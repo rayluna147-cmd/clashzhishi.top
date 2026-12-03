@@ -1,0 +1,34 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/navigation/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@components/seo/SeoHead.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  kicker?: string;
+  lead?: string;
+  breadcrumbs: BreadcrumbItem[];
+  updatedDate?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, kicker = 'DATA PUBLICATION / 榜单数据', lead, breadcrumbs, updatedDate, jsonLd } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={breadcrumbs} updatedDate={updatedDate} jsonLd={jsonLd}>
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+    <header style="padding-bottom:var(--space-6);margin-bottom:var(--space-8);border-bottom:2px solid var(--border-strong);">
+      <div class="editorial-kicker">{kicker}</div>
+      <h1 style="margin:var(--space-3) 0 var(--space-4);">{title}</h1>
+      {lead && <p class="lead-text" style="max-width:78ch;margin-bottom:var(--space-3);">{lead}</p>}
+      {updatedDate && (
+        <div style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ink-muted);">
+          数据核验周期更新：{updatedDate}
+        </div>
+      )}
+    </header>
+    <slot />
+  </div>
+</BaseLayout>

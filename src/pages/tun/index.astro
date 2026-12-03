@@ -1,0 +1,82 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const tunArticles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'TUN 网络');
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'TUN 网络技术' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash / Mihomo TUN 虚拟网卡与路由接管"
+  description="系统解析 Clash TUN 模式底层原理、系统代理与 TUN 的边界差异、auto-route、strict-route、dns-hijack 与 mixed/system/gvisor 网络栈选型。"
+  kicker="SECTION 05 / TUN NETWORKING"
+  lead="当你需要让终端命令行、Docker、游戏客户端或不支持 HTTP 代理的桌面程序也按分流规则工作时，TUN 虚拟网卡是标准解决方案。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash TUN', 'TUN 模式', 'auto-route', 'DNS Hijack', 'strict-route']}
+>
+  <figure class="paper-panel" style="margin:0 0 var(--space-8);">
+    <img
+      src="/images/diagrams/tun-flow.svg"
+      alt="系统代理模式与 TUN 虚拟网卡模式网络分层对比图"
+      width="860"
+      height="280"
+    />
+    <figcaption style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--ink-muted);font-family:var(--font-mono);">
+      图 03：应用层系统代理与网络层 TUN 虚拟网卡接管范围对比
+    </figcaption>
+  </figure>
+
+  <section style="margin-bottom:var(--space-10);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">05.1 / NETWORK STACKS</div>
+        <h2 class="section-header-title">Mihomo 三种 TUN 网络栈选型</h2>
+      </div>
+    </div>
+    <div class="ruled-grid-3">
+      <div>
+        <span class="badge badge-forest" style="margin-bottom:8px;">推荐默认</span>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;">mixed 混合栈</h3>
+        <p style="font-size:var(--text-sm);margin:0;">TCP 走系统栈（性能高）、UDP 走 gVisor 栈（兼容性强），兼顾吞吐与稳定性，是当前桌面端最推荐配置。</p>
+      </div>
+      <div>
+        <span class="badge badge-neutral" style="margin-bottom:8px;">高性能</span>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;">system 系统栈</h3>
+        <p style="font-size:var(--text-sm);margin:0;">完全依托操作系统内核协议栈，CPU 开销最小，但部分防火墙或复杂网络环境下可能出现兼容性问题。</p>
+      </div>
+      <div>
+        <span class="badge badge-copper" style="margin-bottom:8px;">高隔离</span>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;">gvisor 用户态栈</h3>
+        <p style="font-size:var(--text-sm);margin:0;">全用户态实现网络协议栈，不依赖宿主防火墙策略，适合容器、受限系统环境，但高带宽下 CPU 占用略高。</p>
+      </div>
+    </div>
+  </section>
+
+  {tunArticles.length > 0 && (
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-index">05.2 / TUN GUIDES</div>
+          <h2 class="section-header-title">TUN 技术专题</h2>
+        </div>
+      </div>
+      <div class="ruled-grid-2">
+        {tunArticles.map((post) => (
+          <article>
+            <h3 style="margin:0 0 8px;font-size:1.15rem;">
+              <a href={`/tun/${post.slug.replace(/^tun-/, '')}/`}>{post.data.title}</a>
+            </h3>
+            <p style="font-size:var(--text-sm);margin-bottom:12px;">{post.data.description}</p>
+            <a href={`/tun/${post.slug.replace(/^tun-/, '')}/`} class="section-header-link">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</KnowledgeLayout>

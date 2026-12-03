@@ -1,0 +1,239 @@
+---
+import RankingLayout from '@layouts/RankingLayout.astro';
+import { getBrandById } from '@data/airports/brands';
+import { AIRPORT_PLANS, calculatePricePer100GB } from '@data/airports/plans';
+import { SITE_CONFIG } from '@data/site-config';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '套餐价格横向对比' },
+];
+---
+
+<RankingLayout
+  title="机场套餐价格横向对比台"
+  description="严格区分每月重置流量套餐与一次性/不限时流量包，直接横评光年梯、极连云、快狸、速界、边缘节点、可信云六家已核验月付报价，并支持自定义添加对比。"
+  kicker="PLAN COMPARISON WORKBENCH"
+  lead="月付、季付、年付的“月均价”与一次性流量包的“总流量单价”属于不同计费模型。下方先呈现 6 家已核验月付原价横评，再提供自由加项对比台。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <section class="dossier-panel" style="margin-bottom:var(--space-8);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:var(--space-4);">
+      <div>
+        <div class="section-index">VERIFIED PLANS / 已核验六家月付套餐实录（{AIRPORT_PLANS.length} 条）</div>
+        <h2 style="margin:4px 0 0;font-size:1.35rem;">六家主力月付套餐原价与每 100GB 单价对照</h2>
+      </div>
+      <a href="/airports/reviews/top-6-clash-airports-ranking/" class="section-header-link">查看 5000 字排名原因详解 →</a>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>品牌与套餐</th>
+            <th>折前月付价</th>
+            <th>每月重置流量</th>
+            <th>每 100GB 原价</th>
+            <th>专属优惠码</th>
+            <th>官网入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {AIRPORT_PLANS.map((plan, idx) => {
+            const brand = getBrandById(plan.brandId);
+            const per100 = calculatePricePer100GB(plan).unitPrice;
+            return (
+              <tr>
+                <td><span class={`badge ${idx === 0 ? 'badge-terracotta' : idx < 3 ? 'badge-forest' : 'badge-neutral'}`}>NO.{idx + 1}</span></td>
+                <td style="font-weight:700;">
+                  {brand ? <a href={`/airports/brands/${brand.slug}/`}>{plan.planName}</a> : plan.planName}
+                </td>
+                <td class="font-mono tabular-nums">¥{plan.price.toFixed(2)} / 月</td>
+                <td class="font-mono tabular-nums">{plan.monthlyTraffic} GB / 月</td>
+                <td class="font-mono tabular-nums" style="font-weight:700;color:var(--brand-forest);">¥{per100?.toFixed(2)}</td>
+                <td><code style="background:var(--accent-copper-tint);color:var(--accent-copper);padding:2px 6px;font-weight:700;font-size:var(--text-xs);">{plan.discountCode}</code></td>
+                <td>
+                  {brand?.promotionUrl && (
+                    <a href={brand.promotionUrl} target="_blank" rel="noopener noreferrer sponsored nofollow" class="btn btn-primary btn-sm">前往 ↗</a>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Interactive Multi-Plan Comparator -->
+  <section class="paper-panel" style="margin-bottom:var(--space-8);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:var(--space-5);">
+      <div>
+        <div class="section-index">INTERACTIVE COMPARATOR</div>
+        <h2 style="margin:4px 0 0;font-size:1.4rem;">添加待比较的真实套餐</h2>
+      </div>
+      <button type="button" id="reset-compare-btn" class="btn btn-subtle btn-sm">清空对比表</button>
+    </div>
+
+    <form id="add-plan-form" class="filter-bar" style="margin-bottom:var(--space-6);">
+      <div class="field-group">
+        <label class="field-label" for="cmp-name">品牌 / 套餐标识</label>
+        <input id="cmp-name" class="field-input" type="text" placeholder="例如：方案 A - 100G月付" required />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="cmp-cycle">计费周期</label>
+        <select id="cmp-cycle" class="field-select">
+          <option value="monthly">月付（1个月 · 每月重置）</option>
+          <option value="quarterly">季付（3个月 · 每月重置）</option>
+          <option value="semi_annual">半年付（6个月 · 每月重置）</option>
+          <option value="annual">年付（12个月 · 每月重置）</option>
+          <option value="one_time">一次性流量包（按总流量计）</option>
+          <option value="non_expiring">不限时流量包（按总流量计）</option>
+        </select>
+      </div>
+      <div class="field-group" style="max-width:150px;">
+        <label class="field-label" for="cmp-price">实付总价（元）</label>
+        <input id="cmp-price" class="field-input" type="number" min="0" step="any" placeholder="例如 20" required />
+      </div>
+      <div class="field-group" style="max-width:170px;">
+        <label class="field-label" for="cmp-traffic">流量额度（GB）</label>
+        <input id="cmp-traffic" class="field-input" type="number" min="1" step="any" placeholder="月流量或总流量" required />
+      </div>
+      <div class="field-group" style="max-width:150px;">
+        <label class="field-label" for="cmp-devices">设备数限制</label>
+        <input id="cmp-devices" class="field-input" type="text" placeholder="例如 3台/不限" value="未注明" />
+      </div>
+      <button type="submit" id="add-plan-btn" class="btn btn-primary">加入对比</button>
+    </form>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>方案标识</th>
+            <th>计费模式</th>
+            <th>实付总价</th>
+            <th>折合月均价</th>
+            <th>流量口径</th>
+            <th>每 100GB 单价</th>
+            <th>设备限制</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="compare-tbody">
+          <tr>
+            <td colspan="8" style="text-align:center;color:var(--ink-muted);padding:var(--space-6);">
+              暂未添加对比方案，请在上方输入任意机场的真实套餐报价后点击「加入对比」。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Formula Reference -->
+  <section class="ruled-grid-2">
+    <div>
+      <div class="section-index" style="margin-bottom:6px;">FORMULA 01 / 周期重置套餐</div>
+      <h3 style="margin:0 0 8px;">月付 / 季付 / 半年付 / 年付折算公式</h3>
+      <p style="font-size:var(--text-sm);margin-bottom:8px;">
+        <code>月均价格 = 实付总价 ÷ 周期月数</code>
+      </p>
+      <p style="font-size:var(--text-sm);margin:0;">
+        <code>每 100GB 月均单价 = (月均价格 ÷ 每月重置流量GB) × 100</code>。注意：年付虽常降低月均价，但一次性沉没成本更高，建议先月付验证稳定性。
+      </p>
+    </div>
+    <div>
+      <div class="section-index" style="margin-bottom:6px;">FORMULA 02 / 一次性与不限时套餐</div>
+      <h3 style="margin:0 0 8px;">按总流量计费套餐公式</h3>
+      <p style="font-size:var(--text-sm);margin-bottom:8px;">
+        <code>每 100GB 总流量单价 = (实付总价 ÷ 一次性总流量GB) × 100</code>
+      </p>
+      <p style="font-size:var(--text-sm);margin:0;">
+        严禁将一次性套餐直接除以 12 个月与月付套餐混比，因为一次性流量用完即止、不按月清零重置。
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var CYCLE_MAP = {
+        monthly: { label: '月付（每月重置）', months: 1 },
+        quarterly: { label: '季付（每月重置）', months: 3 },
+        semi_annual: { label: '半年付（每月重置）', months: 6 },
+        annual: { label: '年付（每月重置）', months: 12 },
+        one_time: { label: '一次性流量包', months: null },
+        non_expiring: { label: '不限时流量包', months: null },
+      };
+
+      var items = [];
+      var form = document.getElementById('add-plan-form');
+      var tbody = document.getElementById('compare-tbody');
+      var resetBtn = document.getElementById('reset-compare-btn');
+
+      function render() {
+        if (!tbody) return;
+        if (items.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:24px;">暂未添加对比方案，请在上方输入任意机场的真实套餐报价后点击「加入对比」。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items
+          .map(function (it) {
+            var meta = CYCLE_MAP[it.cycle] || { label: it.cycle, months: null };
+            var isRecurring = meta.months !== null;
+            var monthlyAvg = isRecurring ? (it.price / meta.months).toFixed(2) : null;
+            var per100 = isRecurring
+              ? (((it.price / meta.months) / it.traffic) * 100).toFixed(2)
+              : ((it.price / it.traffic) * 100).toFixed(2);
+            var trafficLabel = isRecurring ? it.traffic + ' GB / 月重置' : it.traffic + ' GB 一次性总量';
+            return (
+              '<tr>' +
+              '<td style="font-weight:700;">' + it.name.replace(/</g, '&lt;') + '</td>' +
+              '<td><span class="badge ' + (isRecurring ? 'badge-forest' : 'badge-copper') + '">' + meta.label + '</span></td>' +
+              '<td class="font-mono tabular-nums">¥' + it.price.toFixed(2) + '</td>' +
+              '<td class="font-mono tabular-nums">' + (monthlyAvg ? '¥' + monthlyAvg + '/月' : '不适用（一次性）') + '</td>' +
+              '<td class="font-mono tabular-nums">' + trafficLabel + '</td>' +
+              '<td class="font-mono tabular-nums" style="font-weight:700;color:var(--brand-forest);">¥' + per100 + ' / 100GB</td>' +
+              '<td>' + it.devices.replace(/</g, '&lt;') + '</td>' +
+              '<td><button type="button" class="btn btn-subtle btn-sm" data-remove-id="' + it.id + '">移除</button></td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+
+        Array.prototype.slice.call(tbody.querySelectorAll('[data-remove-id]')).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var rid = b.getAttribute('data-remove-id');
+            items = items.filter(function (x) { return x.id !== rid; });
+            render();
+          });
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('cmp-name').value.trim();
+          var cycle = document.getElementById('cmp-cycle').value;
+          var price = parseFloat(document.getElementById('cmp-price').value);
+          var traffic = parseFloat(document.getElementById('cmp-traffic').value);
+          var devices = document.getElementById('cmp-devices').value.trim() || '未注明';
+          if (!name || isNaN(price) || price <= 0 || isNaN(traffic) || traffic <= 0) return;
+          items.push({ id: String(Date.now()), name: name, cycle: cycle, price: price, traffic: traffic, devices: devices });
+          form.reset();
+          render();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          items = [];
+          render();
+        });
+      }
+    })();
+  </script>
+</RankingLayout>

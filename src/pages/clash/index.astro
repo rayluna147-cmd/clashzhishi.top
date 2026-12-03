@@ -1,0 +1,104 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { CLASH_TERMS } from '@data/clash/terms';
+import { SITE_CONFIG } from '@data/site-config';
+
+const clashArticles = (await getCollection('clash', ({ data }) => !data.draft)).sort((a, b) =>
+  a.slug.localeCompare(b.slug)
+);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'Clash 百科' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash 技术知识百科"
+  description="系统整理 Clash 历史沿革、Mihomo（原 Clash.Meta）现代内核架构、内核与客户端边界、YAML 配置逻辑与核心网络术语。"
+  kicker="SECTION 01 / CLASH ENCYCLOPEDIA"
+  lead="理解代理内核如何接管流量、解析 DNS、匹配分流规则并调度出站节点，是稳定使用 Clash 生态与理性选购机场的前提。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash 知识库', 'Clash 是什么', 'Mihomo 内核', 'Clash 教程']}
+>
+  <figure class="paper-panel" style="margin:0 0 var(--space-8);">
+    <img
+      src="/images/diagrams/clash-architecture.svg"
+      alt="Clash 与 Mihomo 内核、入站、规则分流、策略组与出站架构流程图"
+      width="860"
+      height="320"
+    />
+    <figcaption style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--ink-muted);font-family:var(--font-mono);">
+      图 01：Mihomo 内核核心处理管线（入站 → DNS/规则引擎 → 策略组 → 出站节点）
+    </figcaption>
+  </figure>
+
+  <section style="margin-bottom:var(--space-10);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">01.1 / CORE TOPICS</div>
+        <h2 class="section-header-title">核心专题文章</h2>
+      </div>
+      <a href="/config/" class="section-header-link">查看配置字段百科 →</a>
+    </div>
+
+    <div class="ruled-grid-2">
+      {clashArticles.map((post) => (
+        <article>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:var(--space-2);">
+            <span class="badge badge-forest">{post.data.category}</span>
+            {post.data.applicableVersion && (
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">
+                {post.data.applicableVersion}
+              </span>
+            )}
+          </div>
+          <h3 style="margin:0 0 var(--space-2);font-size:1.2rem;">
+            <a href={`/clash/${post.slug}/`} style="color:var(--ink-primary);">
+              {post.data.title}
+            </a>
+          </h3>
+          <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">{post.data.description}</p>
+          <a href={`/clash/${post.slug}/`} class="section-header-link">阅读全文 →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-index">01.2 / GLOSSARY PREVIEW</div>
+        <h2 class="section-header-title">核心术语速查</h2>
+      </div>
+      <a href="/clash/terminology/" class="section-header-link">进入完整术语词典（{CLASH_TERMS.length} 条） →</a>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>术语</th>
+            <th>英文标识</th>
+            <th>所属分类</th>
+            <th>核心定义</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CLASH_TERMS.slice(0, 6).map((t) => (
+            <tr>
+              <td style="font-weight:600;white-space:nowrap;">
+                {t.relatedHref ? <a href={t.relatedHref} style="color:var(--brand-forest);">{t.term}</a> : t.term}
+              </td>
+              <td class="font-mono" style="font-size:var(--text-xs);color:var(--ink-muted);">{t.english}</td>
+              <td><span class="badge badge-neutral">{t.category}</span></td>
+              <td style="font-size:var(--text-sm);color:var(--ink-secondary);">{t.shortDef}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</KnowledgeLayout>

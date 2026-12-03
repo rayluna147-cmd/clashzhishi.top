@@ -1,0 +1,60 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { SITE_CONFIG } from '@data/site-config';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '分类场景推荐' },
+];
+
+const scenarios = [
+  {
+    slug: 'value',
+    code: '01',
+    title: '性价比机场选购指南',
+    desc: '结合月均每 100GB 单价、计费周期与资料透明度，避开低价虚标与隐性倍率陷阱。',
+  },
+  {
+    slug: 'cheap',
+    code: '02',
+    title: '低预算（20–30元以内）机场怎么选',
+    desc: '聚焦入门月付预算区间，说明低预算方案的合理预期与必须核查的底线指标。',
+  },
+  {
+    slug: 'stable',
+    code: '03',
+    title: '稳定线路机场选型方法论',
+    desc: '面向远程办公、编程开发与 AI 工具高频用户，拆解线路资料与晚高峰稳定性评估标准。',
+  },
+  {
+    slug: 'beginner',
+    code: '04',
+    title: '新手入门 Clash 机场推荐思路',
+    desc: '优先选择原生兼容 Clash Verge Rev / FlClash、支持月付试用的低学习成本方案。',
+  },
+];
+---
+
+<KnowledgeLayout
+  title="按使用场景分类的机场推荐中心"
+  description="按性价比、低预算、稳定线路与新手入门四大核心场景拆解机场选购标准，并关联透明品牌数据库与预算工具。"
+  kicker="SCENARIO RECOMMENDATIONS"
+  lead="没有适合所有人的“唯一第一名机场”。不同预算、月度流量与客户端习惯对应截然不同的选型策略。"
+  sidebarType="airport"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <div class="ruled-grid-2">
+    {scenarios.map((s) => (
+      <article>
+        <div class="section-index" style="margin-bottom:6px;">SCENARIO {s.code}</div>
+        <h2 style="margin:0 0 8px;font-size:1.3rem;">
+          <a href={`/airports/recommend/${s.slug}/`}>{s.title}</a>
+        </h2>
+        <p style="font-size:var(--text-sm);margin-bottom:14px;">{s.desc}</p>
+        <a href={`/airports/recommend/${s.slug}/`} class="section-header-link">进入场景专题 →</a>
+      </article>
+    ))}
+  </div>
+</KnowledgeLayout>

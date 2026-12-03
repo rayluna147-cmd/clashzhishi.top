@@ -1,0 +1,23 @@
+[
+  {
+    "planId": "PL-BR001-01",
+    "brandId": "BR-001",
+    "planName": "示例月付套餐名称（核验后替换）",
+    "billingCycle": "monthly",
+    "price": 0,
+    "currency": "CNY",
+    "monthlyTraffic": 100,
+    "totalTraffic": null,
+    "trafficReset": "monthly",
+    "validity": "30天",
+    "deviceLimit": "待核验",
+    "features": ["待核验"],
+    "discountCode": null,
+    "discountConditions": null,
+    "originalDescription": "请粘贴官方套餐原始说明，禁止编造",
+    "source": "官方商店页 URL + 核验日期",
+    "verificationStatus": "pending",
+    "priceHistory": [],
+    "updatedAt": "2026-12-03"
+  }
+]

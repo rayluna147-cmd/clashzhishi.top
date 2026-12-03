@@ -1,0 +1,46 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles', ({ data }) => !data.draft && data.category === '规则系统');
+  return posts.map((post) => ({
+    params: { slug: post.slug.replace(/^rules-/, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await post.render();
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '规则系统', href: '/rules/' },
+  { name: post.data.title },
+];
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  category={post.data.category}
+  tags={post.data.tags}
+  author={post.data.author}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  directAnswer={post.data.directAnswer}
+  applicableVersion={post.data.applicableVersion}
+  readingTimeMinutes={post.data.readingTimeMinutes}
+  headings={headings}
+  breadcrumbs={breadcrumbs}
+  references={post.data.references}
+  faq={post.data.faq}
+  relatedLinks={[
+    { title: '规则系统总览与语法速查表', href: '/rules/', tag: '规则系统' },
+    { title: 'Rule Providers 配置字段', href: '/config/rule-providers/', tag: '配置知识' },
+    { title: 'DNS 与 Fake-IP 原理', href: '/dns/', tag: 'DNS 技术' },
+  ]}
+  keywords={post.data.keywords}
+>
+  <Content />
+</ArticleLayout>

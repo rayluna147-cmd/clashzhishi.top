@@ -1,0 +1,32 @@
+---
+import BaseLayout, { type Props as BaseProps } from './BaseLayout.astro';
+import { SITE_CONFIG } from '@data/site-config';
+
+export interface Props extends Partial<BaseProps> {
+  title?: string;
+}
+
+const {
+  title = `${SITE_CONFIG.name} (${SITE_CONFIG.brand}) — ${SITE_CONFIG.tagline}`,
+  description = SITE_CONFIG.description,
+  ...rest
+} = Astro.props;
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: `${SITE_CONFIG.name} (${SITE_CONFIG.brand})`,
+  alternateName: SITE_CONFIG.englishSubtitle,
+  url: SITE_CONFIG.domain,
+  inLanguage: 'zh-CN',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE_CONFIG.domain}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={websiteSchema} {...rest}>
+  <slot />
+</BaseLayout>

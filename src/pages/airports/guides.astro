@@ -1,0 +1,36 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const airportGuides = await getCollection('guides', ({ data }) => !data.draft && data.category === '机场选购');
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '机场消费决策指南' },
+];
+---
+
+<KnowledgeLayout
+  title="机场消费决策与避坑指南大全"
+  description="系统梳理机场套餐价格比较方法、月付年付差异、流量消耗估算、线路宣传辨别与评测指标体系。"
+  kicker="CONSUMER GUIDES"
+  lead="先掌握计费口径、倍率陷阱与线路核查方法，再打开品牌库做选择。"
+  sidebarType="airport"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <div class="ruled-grid-2">
+    {airportGuides.map((g) => (
+      <article>
+        <span class="badge badge-terracotta" style="margin-bottom:8px;">{g.data.category}</span>
+        <h2 style="margin:0 0 8px;font-size:1.2rem;">
+          <a href={`/guides/${g.slug}/`}>{g.data.title}</a>
+        </h2>
+        <p style="font-size:var(--text-sm);margin-bottom:14px;">{g.data.description}</p>
+        <a href={`/guides/${g.slug}/`} class="section-header-link">阅读全文 →</a>
+      </article>
+    ))}
+  </div>
+</KnowledgeLayout>

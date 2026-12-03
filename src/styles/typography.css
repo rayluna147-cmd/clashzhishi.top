@@ -1,0 +1,206 @@
+/* ==========================================================================
+   CLASH ZHISHI — Editorial Typography System
+   ========================================================================== */
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--ink-primary);
+  background-color: var(--bg-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .font-editorial {
+  font-family: var(--font-serif);
+  color: var(--ink-primary);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, var(--text-5xl));
+}
+
+h2 {
+  font-size: clamp(1.5rem, 2.5vw, var(--text-3xl));
+}
+
+h3 {
+  font-size: clamp(1.18rem, 1.8vw, var(--text-2xl));
+}
+
+h4 {
+  font-size: var(--text-lg);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+p {
+  margin-block: 0 var(--space-4);
+  color: var(--ink-secondary);
+}
+
+code, pre, kbd, samp, .font-mono {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-forest);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.editorial-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background-color: var(--brand-forest);
+}
+
+.section-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent-terracotta);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.lead-text {
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  color: var(--ink-secondary);
+}
+
+/* Long-form Article Prose */
+.prose {
+  font-size: 1.03rem;
+  line-height: 1.85;
+  color: var(--ink-primary);
+}
+
+.prose h2 {
+  margin-top: var(--space-10);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-default);
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+.prose h3 {
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+.prose h4 {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+.prose p {
+  color: var(--ink-primary);
+  margin-bottom: var(--space-5);
+}
+
+.prose ul, .prose ol {
+  margin-bottom: var(--space-5);
+  padding-left: var(--space-6);
+}
+
+.prose li {
+  margin-bottom: var(--space-2);
+}
+
+.prose li::marker {
+  color: var(--brand-forest);
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--brand-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--brand-forest-border);
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+
+.prose a:hover {
+  color: var(--brand-forest-hover);
+  text-decoration-color: var(--brand-forest);
+}
+
+.prose blockquote {
+  margin: var(--space-6) 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--brand-forest);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose :not(pre) > code {
+  font-size: 0.875em;
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  padding: 0.12em 0.38em;
+  border-radius: var(--radius-xs);
+  color: var(--accent-terracotta);
+}
+
+.prose pre {
+  position: relative;
+  margin: var(--space-6) 0;
+  padding: var(--space-5);
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--brand-forest);
+  border-radius: var(--radius-xs);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-6) 0;
+  font-size: var(--text-sm);
+}
+
+.prose th {
+  text-align: left;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-default);
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink-primary);
+}
+
+.prose td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.prose tr:hover td {
+  background: rgba(25, 77, 59, 0.025);
+}

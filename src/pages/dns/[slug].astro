@@ -1,0 +1,46 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles', ({ data }) => !data.draft && data.category === 'DNS 技术');
+  return posts.map((post) => ({
+    params: { slug: post.slug.replace(/^dns-/, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await post.render();
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'DNS 技术', href: '/dns/' },
+  { name: post.data.title },
+];
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  category={post.data.category}
+  tags={post.data.tags}
+  author={post.data.author}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  directAnswer={post.data.directAnswer}
+  applicableVersion={post.data.applicableVersion}
+  readingTimeMinutes={post.data.readingTimeMinutes}
+  headings={headings}
+  breadcrumbs={breadcrumbs}
+  references={post.data.references}
+  faq={post.data.faq}
+  relatedLinks={[
+    { title: 'DNS 技术总览', href: '/dns/', tag: 'DNS 技术' },
+    { title: 'TUN 与 DNS Hijack 劫持', href: '/tun/dns-hijack/', tag: 'TUN 网络' },
+    { title: '配置字段：dns.enhanced-mode', href: '/config/#dns.enhanced-mode', tag: '配置字段' },
+  ]}
+  keywords={post.data.keywords}
+>
+  <Content />
+</ArticleLayout>

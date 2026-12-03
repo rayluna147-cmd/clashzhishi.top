@@ -1,0 +1,98 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const dnsArticles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'DNS 技术');
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'DNS 技术中心' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash / Mihomo DNS 技术原理与排障"
+  description="深入解析 Clash DNS 模块工作流程、Fake-IP 与 Redir-Host 差异、nameserver-policy 定向分流、DNS 污染成因与排查方法。"
+  kicker="SECTION 04 / DNS ARCHITECTURE"
+  lead="绝大多数“连得上但打不开网页”“国内网站变慢”“流媒体定位飘移”故障，根源都落在 DNS 解析链路设计上。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash DNS', 'Fake-IP', 'Redir-Host', 'nameserver-policy']}
+>
+  <figure class="paper-panel" style="margin:0 0 var(--space-8);">
+    <img
+      src="/images/diagrams/dns-flow.svg"
+      alt="Fake-IP 与 Redir-Host 两种 DNS 增强模式流程对比图"
+      width="860"
+      height="300"
+    />
+    <figcaption style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--ink-muted);font-family:var(--font-mono);">
+      图 02：Fake-IP（即时返回保留段虚拟 IP）与 Redir-Host（并发解析真实 IP）机制对比
+    </figcaption>
+  </figure>
+
+  <section style="margin-bottom:var(--space-10);">
+    <div class="section-header">
+      <div>
+        <div class="section-index">04.1 / MODE COMPARISON</div>
+        <h2 class="section-header-title">Fake-IP 与 Redir-Host 核心差异</h2>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th>Fake-IP（推荐默认）</th>
+            <th>Redir-Host</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;">返回给应用的 IP</td>
+            <td class="font-mono">198.18.0.0/16 虚拟保留地址</td>
+            <td>上游 DNS 解析得到的真实 IP</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">首包解析延迟</td>
+            <td>极低（本地即时应答，远端节点解析）</td>
+            <td>较高（需等待本地并发查询返回）</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">防本地 DNS 污染</td>
+            <td>强（境外域名无需本地真实解析）</td>
+            <td>依赖 fallback 与 nameserver-policy 精细配置</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">特殊应用兼容性</td>
+            <td>需配置 fake-ip-filter 放行局域网/特殊域名</td>
+            <td>高（校验真实 IP 的软件更少报错）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {dnsArticles.length > 0 && (
+    <section>
+      <div class="section-header">
+        <div>
+          <div class="section-index">04.2 / TECHNICAL ARTICLES</div>
+          <h2 class="section-header-title">DNS 专题文章</h2>
+        </div>
+      </div>
+      <div class="ruled-grid-2">
+        {dnsArticles.map((post) => (
+          <article>
+            <h3 style="margin:0 0 8px;font-size:1.15rem;">
+              <a href={`/dns/${post.slug.replace(/^dns-/, '')}/`}>{post.data.title}</a>
+            </h3>
+            <p style="font-size:var(--text-sm);margin-bottom:12px;">{post.data.description}</p>
+            <a href={`/dns/${post.slug.replace(/^dns-/, '')}/`} class="section-header-link">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</KnowledgeLayout>

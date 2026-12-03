@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" fill="none" role="img" aria-label="Clash YAML 配置文件结构示意图">
+  <rect width="860" height="250" fill="#FFFDF9" stroke="#D6D0C4"/>
+  <text x="28" y="34" font-family="monospace" font-size="11" fill="#194D3B" font-weight="700" letter-spacing="1.5">FIG 05 / CLASH YAML CONFIGURATION STRUCTURE</text>
+  <line x1="28" y1="46" x2="832" y2="46" stroke="#E6E1D7"/>
+
+  <rect x="32" y="70" width="184" height="146" fill="#194D3B"/>
+  <text x="48" y="102" font-family="monospace" font-size="14" fill="#FFFFFF" font-weight="700">config.yaml</text>
+  <text x="48" y="128" font-family="sans-serif" font-size="11.5" fill="#E4EFE9">Mihomo / Clash</text>
+  <text x="48" y="148" font-family="sans-serif" font-size="11.5" fill="#E4EFE9">统一声明式配置文件</text>
+  <text x="48" y="192" font-family="monospace" font-size="10.5" fill="#B8D3C5">YAML 1.2 · UTF-8</text>
+
+  <!-- 6 modules -->
+  <rect x="246" y="70" width="184" height="66" fill="#F8F6F1" stroke="#D6D0C4"/>
+  <text x="258" y="94" font-family="monospace" font-size="11.5" fill="#194D3B" font-weight="700">General / Ports</text>
+  <text x="258" y="116" font-family="sans-serif" font-size="11" fill="#667069">mixed-port, mode, log-level</text>
+
+  <rect x="446" y="70" width="184" height="66" fill="#F8F6F1" stroke="#D6D0C4"/>
+  <text x="458" y="94" font-family="monospace" font-size="11.5" fill="#194D3B" font-weight="700">dns / tun</text>
+  <text x="458" y="116" font-family="sans-serif" font-size="11" fill="#667069">enhanced-mode, stack, hijack</text>
+
+  <rect x="646" y="70" width="184" height="66" fill="#F8F6F1" stroke="#D6D0C4"/>
+  <text x="658" y="94" font-family="monospace" font-size="11.5" fill="#A84A2F" font-weight="700">proxies / providers</text>
+  <text x="658" y="116" font-family="sans-serif" font-size="11" fill="#667069">节点定义与远程节点集</text>
+
+  <rect x="246" y="150" width="184" height="66" fill="#F8F6F1" stroke="#D6D0C4"/>
+  <text x="258" y="174" font-family="monospace" font-size="11.5" fill="#A84A2F" font-weight="700">proxy-groups</text>
+  <text x="258" y="196" font-family="sans-serif" font-size="11" fill="#667069">手动切换、自动测速、容灾</text>
+
+  <rect x="446" y="150" width="184" height="66" fill="#F8F6F1" stroke="#D6D0C4"/>
+  <text x="458" y="174" font-family="monospace" font-size="11.5" fill="#194D3B" font-weight="700">rule-providers</text>
+  <text x="458" y="196" font-family="sans-serif" font-size="11" fill="#667069">外部规则源与定期更新</text>
+
+  <rect x="646" y="150" width="184" height="66" fill="#F8F6F1" stroke="#D6D0C4"/>
+  <text x="658" y="174" font-family="monospace" font-size="11.5" fill="#194D3B" font-weight="700">rules</text>
+  <text x="658" y="196" font-family="sans-serif" font-size="11" fill="#667069">最终生效的分流规则表</text>
+</svg>

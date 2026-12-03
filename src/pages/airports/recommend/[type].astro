@@ -1,0 +1,99 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { AIRPORT_BRANDS } from '@data/airports/brands';
+import { SITE_CONFIG } from '@data/site-config';
+
+export function getStaticPaths() {
+  const configs = [
+    {
+      type: 'value',
+      title: '性价比机场怎么选：单价折算与避坑标准',
+      kicker: 'RECOMMEND / HIGH VALUE',
+      lead: '真正的性价比不是表面月费最低，而是在晚高峰可用性与原生 Clash 兼容前提下，每 100GB 实付成本与流量利用率达到最优平衡。',
+      checklist: [
+        '统一使用「每 100GB 月均单价」横向折算，拒绝把一次性总流量和月度重置流量混为一谈。',
+        '检查节点是否存在高倍率扣费（如 2x / 3x / 5x 倍率），高倍率会直接稀释名义流量。',
+        '优先通过 1 个月月付实测自身宽带运营商的晚高峰体验，再评估季付或年付。',
+      ],
+    },
+    {
+      type: 'cheap',
+      title: '低预算（20元/30元以内）机场选购指南',
+      kicker: 'RECOMMEND / LOW BUDGET',
+      lead: '在 20 元或 30 元以内预算区间，最重要的是建立合理预期：优先保底日常网页、检索、开发文档与轻度流媒体，避免轻信“超低价无限流量专线”宣传。',
+      checklist: [
+        '优先选择月付周期，严格控制单次沉没成本。',
+        '核实 100GB–200GB 档位是否足够覆盖个人月度消耗（可用本站流量计算器估算）。',
+        '确认是否提供原生 Clash / Mihomo 订阅链接，减少额外转换麻烦。',
+      ],
+    },
+    {
+      type: 'stable',
+      title: '稳定线路机场选型指南（办公 / 开发 / 高频用户）',
+      kicker: 'RECOMMEND / STABILITY FIRST',
+      lead: '对于每天依赖 SSH、Git、AI 接口与视频会议的用户，连接中断的时间成本远高于套餐差价。',
+      checklist: [
+        '重点关注品牌历史存续记录、多地区备用入口（香港/日本/新加坡/台湾/美国）与公告透明度。',
+        '结合 Clash Verge Rev 的 url-test / fallback 策略组配置自动容灾，而非依赖单一节点。',
+        '建议“主用月付/季付主力机场 + 小额不限时一次性备用流量包”双保险组合。',
+      ],
+    },
+    {
+      type: 'beginner',
+      title: '新手入门 Clash 机场选择指南',
+      kicker: 'RECOMMEND / BEGINNER FRIENDLY',
+      lead: '首次接触 Clash 生态的新手最容易卡在客户端下载错版本、订阅格式不兼容或买错计费周期三个环节。',
+      checklist: [
+        '桌面端优先安装开源的 Clash Verge Rev 或 FlClash（内置 Mihomo 内核）。',
+        '优先选择支持“一键导入 Clash 订阅”且自带基础分流规则的服务。',
+        '首月先买 1 个月基础档位体验，切勿在未熟悉前直接购买多年付套餐。',
+      ],
+    },
+  ];
+
+  return configs.map((cfg) => ({
+    params: { type: cfg.type },
+    props: { cfg },
+  }));
+}
+
+const { cfg } = Astro.props;
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '分类推荐', href: '/airports/recommend/' },
+  { name: cfg.title },
+];
+---
+
+<KnowledgeLayout
+  title={cfg.title}
+  description={cfg.lead}
+  kicker={cfg.kicker}
+  lead={cfg.lead}
+  sidebarType="airport"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <section class="dossier-panel" style="margin-bottom:var(--space-8);">
+    <div class="section-index" style="margin-bottom:8px;">DECISION CHECKLIST</div>
+    <h2 style="margin:0 0 var(--space-4);font-size:1.35rem;">核心核查清单</h2>
+    <ol style="margin:0;padding-left:20px;font-size:var(--text-sm);line-height:1.85;color:var(--ink-primary);">
+      {cfg.checklist.map((item) => <li style="margin-bottom:8px;">{item}</li>)}
+    </ol>
+  </section>
+
+  <section class="paper-panel" style="margin-bottom:var(--space-8);">
+    <div class="section-index" style="margin-bottom:8px;">CANDIDATE DATABASE STATUS</div>
+    <h2 style="margin:0 0 var(--space-3);font-size:1.3rem;">候选品牌核验进度</h2>
+    <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">
+      本站当前已登记 {AIRPORT_BRANDS.length} 家待核验候选品牌。完成官方价格、流量重置口径与 Mihomo 兼容性核验后，符合本场景条件的品牌将自动按真实数据展示于此，绝不凭空编造推荐列表。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <a href="/airports/brands/" class="btn btn-primary btn-sm">浏览全部 18 家候选品牌档案</a>
+      <a href="/tools/" class="btn btn-secondary btn-sm">使用预算与流量计算器</a>
+      <a href="/airports/compare/" class="btn btn-subtle btn-sm">手动对比备选套餐价格</a>
+    </div>
+  </section>
+</KnowledgeLayout>

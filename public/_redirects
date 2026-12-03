@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects (301 canonicalization)
+/clash/index.html /clash/ 301
+/airports/index.html /airports/ 301
+/tools /tools/ 301

@@ -1,0 +1,190 @@
+---
+import RankingLayout from '@layouts/RankingLayout.astro';
+import { getVerifiedBrands } from '@data/airports/brands';
+import { calculatePricePer100GB, getPlansByBrandId } from '@data/airports/plans';
+import { EVALUATION_DIMENSIONS, RANKING_CATEGORIES } from '@data/airports/rankings';
+import { SITE_CONFIG } from '@data/site-config';
+
+const verifiedBrands = getVerifiedBrands();
+
+const rankedRows = verifiedBrands.map((brand, idx) => {
+  const plan = getPlansByBrandId(brand.brandId)[0];
+  const per100 = plan ? calculatePricePer100GB(plan).unitPrice : null;
+  return {
+    rank: idx + 1,
+    brand,
+    plan,
+    per100,
+  };
+});
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐', href: '/airports/' },
+  { name: '多维度排行榜' },
+];
+---
+
+<RankingLayout
+  title="2026 Clash 机场综合排行榜（六家实录核验 1–6 名）"
+  description="严格按光年梯、极连云、快狸、速界、边缘节点、可信云 1–6 名次排列，透明展示打折前月付原价、每月重置流量、每 100GB 单价、专属优惠码与直达入口。"
+  kicker="DATA PUBLICATION / VERIFIED TOP 6 RANKING"
+  lead="所有上榜数据均为打折前真实月付原价与每月重置流量，叠加专属优惠码后实际到手更低。想看为什么这样排名次，可直接阅读 5000 字深度横评。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <div class="disclosure-box" style="margin-bottom:var(--space-8);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+    <div>
+      <strong>商业披露与排序依据：</strong>本榜单包含经披露的推广跳转入口与专属优惠码；排序综合考量了「每 100GB 折前单价」「月度流量实用度」与「普通用户容错率」。
+    </div>
+    <a href="/airports/reviews/top-6-clash-airports-ranking/" class="btn btn-primary btn-sm">阅读 5000 字六家深度横评 →</a>
+  </div>
+
+  <!-- 8 Ranking Category Tabs -->
+  <section style="margin-bottom:var(--space-10);">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--space-6);" role="tablist" aria-label="排行榜维度切换">
+      {RANKING_CATEGORIES.map((cat, idx) => (
+        <button
+          type="button"
+          class={`btn btn-sm ranking-tab ${idx === 0 ? 'btn-primary' : 'btn-subtle'}`}
+          data-ranking-tab={cat.id}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+        >
+          {cat.shortTitle}
+        </button>
+      ))}
+    </div>
+
+    {RANKING_CATEGORIES.map((cat, idx) => (
+      <div
+        class="ranking-panel paper-panel"
+        data-ranking-panel={cat.id}
+        style={idx === 0 ? '' : 'display:none;'}
+      >
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:var(--space-4);padding-bottom:var(--space-4);border-bottom:1px solid var(--border-default);">
+          <div>
+            <div class="section-index">RANKING / {cat.id.toUpperCase()}</div>
+            <h2 style="margin:4px 0 6px;">{cat.title}</h2>
+            <p style="font-size:var(--text-sm);margin:0;">{cat.description}</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            {cat.criteria.map((c) => <span class="badge badge-forest">{c}</span>)}
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>品牌名称</th>
+                <th>折前月付价</th>
+                <th>每月重置流量</th>
+                <th>每 100GB 原价</th>
+                <th>专属优惠码</th>
+                <th>定位与上榜理由</th>
+                <th>直达入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rankedRows.map(({ rank, brand, plan, per100 }) => (
+                <tr>
+                  <td>
+                    <span class={`badge ${rank === 1 ? 'badge-terracotta' : rank <= 3 ? 'badge-forest' : 'badge-neutral'}`}>
+                      NO.{rank}
+                    </span>
+                  </td>
+                  <td>
+                    <div style="font-weight:700;">
+                      <a href={`/airports/brands/${brand.slug}/`} style="color:var(--ink-primary);">{brand.name}</a>
+                    </div>
+                    <div style="font-size:11px;color:var(--ink-muted);">
+                      <a href={`/airports/reviews/${brand.slug}/`} style="color:var(--brand-forest);text-decoration:underline;">独立评测 →</a>
+                    </div>
+                  </td>
+                  <td class="font-mono tabular-nums" style="font-weight:700;">¥{plan?.price ?? '--'} / 月</td>
+                  <td class="font-mono tabular-nums">{plan?.monthlyTraffic ?? '--'} GB / 月</td>
+                  <td class="font-mono tabular-nums" style="color:var(--brand-forest);font-weight:700;">
+                    {per100 !== null ? `¥${per100.toFixed(2)}` : '--'}
+                  </td>
+                  <td>
+                    {plan?.discountCode ? (
+                      <code style="background:var(--accent-copper-tint);color:var(--accent-copper);padding:3px 7px;font-weight:700;font-size:var(--text-xs);border:1px solid var(--accent-copper-border);">
+                        {plan.discountCode}
+                      </code>
+                    ) : '--'}
+                  </td>
+                  <td style="font-size:var(--text-xs);color:var(--ink-secondary);max-width:260px;">
+                    {brand.brandPositioning}
+                  </td>
+                  <td style="white-space:nowrap;">
+                    {brand.promotionUrl && (
+                      <a
+                        href={brand.promotionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored nofollow"
+                        class={`btn btn-sm ${rank === 1 ? 'btn-terracotta' : 'btn-primary'}`}
+                      >
+                        前往官网 ↗
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <!-- Evaluation Methodology -->
+  <section class="dossier-panel">
+    <div class="section-index" style="margin-bottom:6px;">METHODOLOGY / 透明评价体系</div>
+    <h2 style="margin:0 0 var(--space-4);">CLASH ZHISHI 七维评价模型</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>评价维度</th>
+            <th>参考权重</th>
+            <th>数据来源与判定边界</th>
+          </tr>
+        </thead>
+        <tbody>
+          {EVALUATION_DIMENSIONS.map((d) => (
+            <tr>
+              <td style="font-weight:600;">{d.label}</td>
+              <td class="font-mono tabular-nums" style="color:var(--brand-forest);font-weight:700;">{d.weight}</td>
+              <td style="font-size:var(--text-sm);color:var(--ink-secondary);">{d.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      function selectTab(target) {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-ranking-tab]'));
+        var panels = Array.prototype.slice.call(document.querySelectorAll('[data-ranking-panel]'));
+        tabs.forEach(function (t) {
+          var active = t.getAttribute('data-ranking-tab') === target;
+          t.classList.toggle('btn-primary', active);
+          t.classList.toggle('btn-subtle', !active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach(function (p) {
+          p.style.display = p.getAttribute('data-ranking-panel') === target ? '' : 'none';
+        });
+      }
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-ranking-tab]') : null;
+        if (btn) {
+          selectTab(btn.getAttribute('data-ranking-tab'));
+        }
+      });
+    })();
+  </script>
+</RankingLayout>

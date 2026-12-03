@@ -1,0 +1,47 @@
+---
+import KnowledgeLayout from '@layouts/KnowledgeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '使用指南' },
+];
+---
+
+<KnowledgeLayout
+  title="Clash 使用与机场选购指南中心"
+  description="面向新手与进阶用户的实战指南：涵盖订阅导入、节点与线路资料判别、流量需求估算、月付年付对比与常见故障排查。"
+  kicker="SECTION 11 / PRACTICAL GUIDES"
+  lead="将抽象的技术参数与复杂的商业套餐说明转化为可执行的检查清单。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+  keywords={['Clash 新手指南', '机场怎么选', '流量计算方法', '月付和年付区别']}
+>
+  <div class="ruled-grid-2" style="margin-bottom:var(--space-10);">
+    {guides.map((g) => (
+      <article>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+          <span class="badge badge-forest">{g.data.category}</span>
+          <span class="font-mono" style="font-size:11px;color:var(--ink-muted);">{g.data.updatedDate}</span>
+        </div>
+        <h2 style="margin:0 0 8px;font-size:1.25rem;">
+          <a href={`/guides/${g.slug}/`}>{g.data.title}</a>
+        </h2>
+        <p style="font-size:var(--text-sm);margin-bottom:14px;">{g.data.description}</p>
+        <a href={`/guides/${g.slug}/`} class="section-header-link">阅读指南 →</a>
+      </article>
+    ))}
+  </div>
+
+  <div class="dossier-panel">
+    <div class="editorial-kicker" style="margin-bottom:8px;">INTERACTIVE CALCULATORS</div>
+    <h3 style="margin:0 0 8px;">直接测算你的流量需求与预算</h3>
+    <p style="font-size:var(--text-sm);margin-bottom:14px;">
+      不确定该买 100GB、200GB 还是 500GB？使用交互式流量需求计算器与套餐月均成本对比器，避免多花冤枉钱。
+    </p>
+    <a href="/tools/" class="btn btn-primary btn-sm">前往选购与计算工具 →</a>
+  </div>
+</KnowledgeLayout>

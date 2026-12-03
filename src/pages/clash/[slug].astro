@@ -1,0 +1,49 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('clash', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await post.render();
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'Clash 百科', href: '/clash/' },
+  { name: post.data.title },
+];
+
+const relatedLinks = [
+  { title: 'Clash YAML 配置字段百科', href: '/config/', tag: '配置知识' },
+  { title: 'Clash 规则系统与优先级', href: '/rules/', tag: '规则系统' },
+  { title: 'Fake-IP 与 Redir-Host 原理', href: '/dns/', tag: 'DNS 技术' },
+  { title: 'Clash 客户端兼容性中心', href: '/clients/', tag: '客户端' },
+];
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  category={post.data.category}
+  tags={post.data.tags}
+  author={post.data.author}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  directAnswer={post.data.directAnswer}
+  applicableVersion={post.data.applicableVersion}
+  readingTimeMinutes={post.data.readingTimeMinutes}
+  headings={headings}
+  breadcrumbs={breadcrumbs}
+  references={post.data.references}
+  faq={post.data.faq}
+  relatedLinks={relatedLinks}
+  keywords={post.data.keywords}
+>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,26 @@
+{
+  "name": "clashzhishi-top",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "CLASH ZHISHI (Clash 知识库) — Clash / Mihomo 技术知识百科与机场品牌消费决策平台",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro",
+    "verify:data": "node scripts/verify-data.mjs",
+    "indexnow": "node scripts/indexnow/submit.mjs",
+    "push": "node scripts/git-push.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3"
+  }
+}

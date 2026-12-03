@@ -1,0 +1,389 @@
+---
+import HomeLayout from '@layouts/HomeLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@data/site-config';
+import { CONFIG_FIELDS } from '@data/clash/config-fields';
+import { CLASH_TERMS } from '@data/clash/terms';
+import { CLASH_CLIENTS } from '@data/clash/clients';
+import { AIRPORT_BRANDS, getFeaturedPartnerBrand } from '@data/airports/brands';
+import { RANKING_CATEGORIES } from '@data/airports/rankings';
+
+const clashPosts = await getCollection('clash', ({ data }) => !data.draft);
+const configPosts = await getCollection('config', ({ data }) => !data.draft);
+const guidePosts = await getCollection('guides', ({ data }) => !data.draft);
+const reviewPosts = await getCollection('reviews', ({ data }) => !data.draft);
+const techArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const featuredPartner = getFeaturedPartnerBrand();
+const totalArticles = clashPosts.length + configPosts.length + guidePosts.length + reviewPosts.length + techArticles.length;
+---
+
+<HomeLayout>
+  <!-- 02. 大型编辑式 Hero -->
+  <section style="border-bottom:2px solid var(--border-strong);background:var(--bg-surface);">
+    <div class="container" style="padding-block:clamp(2.5rem, 5vw, 4.5rem);">
+      <div class="split-editorial-cover">
+        <div style="display:flex;flex-direction:column;justify-content:center;">
+          <div class="editorial-kicker" style="margin-bottom:var(--space-4);">
+            CLASH KNOWLEDGE ATLAS · INDEPENDENT EDITION
+          </div>
+          <h1 style="margin:0 0 var(--space-5);font-size:clamp(2.2rem, 4.4vw, 3.4rem);line-height:1.18;">
+            从 Clash 技术知识，<br />到机场选择指南。
+          </h1>
+          <p class="lead-text" style="max-width:56ch;margin-bottom:var(--space-6);">
+            系统整理 Clash、Mihomo 配置知识、网络技术、机场品牌资料与套餐比较，帮助用户理解技术并选择适合自己的服务。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-3);">
+            <a href="/clash/" class="btn btn-primary">进入 Clash 技术百科 →</a>
+            <a href="/airports/" class="btn btn-secondary">浏览机场品牌与决策中心</a>
+            <a href="/tools/" class="btn btn-subtle">预算与流量计算器</a>
+          </div>
+        </div>
+
+        <!-- Editorial Atlas Index Ledger -->
+        <aside class="dossier-panel" style="display:flex;flex-direction:column;justify-content:space-between;background:var(--bg-paper);">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:var(--space-3);margin-bottom:var(--space-4);border-bottom:1px solid var(--border-default);">
+              <span class="font-mono" style="font-size:var(--text-xs);font-weight:700;color:var(--brand-forest);">ATLAS INDEX / 收录概览</span>
+              <span class="font-mono" style="font-size:var(--text-xs);color:var(--ink-muted);">REV {SITE_CONFIG.lastUpdated}</span>
+            </div>
+
+            <div class="grid-2" style="gap:var(--space-4);margin-bottom:var(--space-5);">
+              <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);padding:var(--space-3);">
+                <div class="font-mono tabular-nums" style="font-size:1.5rem;font-weight:700;color:var(--brand-forest);">{totalArticles}</div>
+                <div style="font-size:var(--text-xs);color:var(--ink-muted);">原创技术与选购专题</div>
+              </div>
+              <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);padding:var(--space-3);">
+                <div class="font-mono tabular-nums" style="font-size:1.5rem;font-weight:700;color:var(--ink-primary);">{CONFIG_FIELDS.length}</div>
+                <div style="font-size:var(--text-xs);color:var(--ink-muted);">YAML 核心字段百科</div>
+              </div>
+              <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);padding:var(--space-3);">
+                <div class="font-mono tabular-nums" style="font-size:1.5rem;font-weight:700;color:var(--accent-terracotta);">{AIRPORT_BRANDS.length}</div>
+                <div style="font-size:var(--text-xs);color:var(--ink-muted);">登记候选机场品牌</div>
+              </div>
+              <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);padding:var(--space-3);">
+                <div class="font-mono tabular-nums" style="font-size:1.5rem;font-weight:700;color:var(--ink-primary);">{CLASH_TERMS.length}</div>
+                <div style="font-size:var(--text-xs);color:var(--ink-muted);">结构化术语词条</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:var(--text-xs);color:var(--ink-secondary);border-top:1px solid var(--border-default);padding-top:var(--space-3);line-height:1.65;">
+            <strong style="color:var(--ink-primary);">编辑部原则：</strong>
+            技术文档以 Mihomo 官方仓库为准；机场数据库严格区分合作展示与客观核验，绝不编造价格或虚构测速。
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. 技术知识快捷入口 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-index">03 / TECHNICAL KNOWLEDGE HUB</div>
+          <h2 class="section-header-title">Clash / Mihomo 技术知识入口</h2>
+        </div>
+        <a href="/clash/terminology/" class="section-header-link">查看技术术语词典 →</a>
+      </div>
+
+      <div class="ruled-grid-3">
+        <a href="/clash/" style="display:block;">
+          <div class="section-index">03.1</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;">Clash 百科</h3>
+          <p style="font-size:var(--text-sm);margin:0;">核心概念、原版 Clash 到 Mihomo 生态演进、内核与客户端边界。</p>
+        </a>
+        <a href="/config/" style="display:block;">
+          <div class="section-index">03.2</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;">配置知识与字段库</h3>
+          <p style="font-size:var(--text-sm);margin:0;">YAML 语法、General、Ports、Proxies、Proxy Groups 与 Providers。</p>
+        </a>
+        <a href="/rules/" style="display:block;">
+          <div class="section-index">03.3</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;">规则分流系统</h3>
+          <p style="font-size:var(--text-sm);margin:0;">DOMAIN、DOMAIN-SUFFIX、IP-CIDR no-resolve、RULE-SET 与优先级。</p>
+        </a>
+        <a href="/dns/" style="display:block;">
+          <div class="section-index">03.4</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;">DNS 解析技术</h3>
+          <p style="font-size:var(--text-sm);margin:0;">Fake-IP 与 Redir-Host 对比、nameserver-policy 定向解析与排障。</p>
+        </a>
+        <a href="/tun/" style="display:block;">
+          <div class="section-index">03.5</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;">TUN 虚拟网卡</h3>
+          <p style="font-size:var(--text-sm);margin:0;">auto-route、strict-route、dns-hijack 与 mixed/system/gvisor 栈选型。</p>
+        </a>
+        <a href="/clients/" style="display:block;">
+          <div class="section-index">03.6</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;">客户端生态</h3>
+          <p style="font-size:var(--text-sm);margin:0;">Clash Verge Rev、FlClash、Mihomo CLI 对比与订阅兼容排查。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 & 05. 机场推荐入口 + 精选合作品牌（光速云） -->
+  <section class="section section-strong-top" style="background:var(--bg-subtle);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-index">04–05 / AIRPORT DECISION CENTER</div>
+          <h2 class="section-header-title">机场推荐中心与重点合作品牌披露</h2>
+        </div>
+        <a href="/airports/" class="section-header-link">进入机场推荐中心 →</a>
+      </div>
+
+      <div class="grid-2" style="gap:var(--space-8);align-items:stretch;">
+        <!-- Left: Airport Center Entry -->
+        <div class="paper-panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="badge badge-forest" style="margin-bottom:var(--space-3);">理性消费决策体系</span>
+            <h3 style="margin:0 0 var(--space-3);font-size:1.45rem;">不靠口号选机场，用透明档案与单价公式对比</h3>
+            <p style="font-size:var(--text-sm);margin-bottom:var(--space-5);">
+              本站将机场品牌独立建档，明确区分「每月重置流量套餐」与「一次性/不限时流量包」，所有未获官方验证的价格、节点与测速均如实标注待核验。
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:var(--space-5);">
+              <a href="/airports/recommend/value/" class="btn btn-subtle btn-sm">性价比机场思路</a>
+              <a href="/airports/recommend/cheap/" class="btn btn-subtle btn-sm">低预算（20–30元）</a>
+              <a href="/airports/recommend/stable/" class="btn btn-subtle btn-sm">稳定线路选型</a>
+              <a href="/airports/recommend/beginner/" class="btn btn-subtle btn-sm">新手入门指南</a>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="/airports/brands/" class="btn btn-primary btn-sm">浏览 18 家品牌数据库</a>
+            <a href="/airports/ranking/" class="btn btn-secondary btn-sm">查看 8 大客观榜单</a>
+          </div>
+        </div>
+
+        <!-- Right: Featured Partner (Rank #1 Guangnianti) clearly disclosed -->
+        {featuredPartner && (
+          <div class="dossier-panel" style="border-top-color:var(--accent-copper);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:var(--space-3);">
+                <span class="badge badge-terracotta">05 / 综合排名第 1 · 主力首选</span>
+                <span class="badge badge-copper">优惠码：GNT80</span>
+              </div>
+              <h3 style="margin:0 0 var(--space-2);font-size:1.5rem;">
+                <a href={`/airports/brands/${featuredPartner.slug}/`}>{featuredPartner.name} ({featuredPartner.englishName}) — 折前 ¥18/月 · 120GB</a>
+              </h3>
+              <p style="font-size:var(--text-sm);color:var(--ink-primary);margin-bottom:var(--space-3);">
+                {featuredPartner.introduction}
+              </p>
+              <p style="font-size:var(--text-xs);color:var(--ink-muted);background:var(--accent-copper-tint);padding:10px 12px;border-left:2px solid var(--accent-copper);margin-bottom:var(--space-5);">
+                本期 1–6 名完整榜单：光年梯（¥18/120G）→ 极连云（¥18/100G）→ 快狸（¥15/50G）→ 速界（¥15/50G）→ 边缘节点（¥25/100G）→ 可信云（¥15/60G）。
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              {featuredPartner.promotionUrl && (
+                <a href={featuredPartner.promotionUrl} target="_blank" rel="noopener noreferrer sponsored nofollow" class="btn btn-terracotta btn-sm">前往光年梯官网（码 GNT80）↗</a>
+              )}
+              <a href="/airports/reviews/top-6-clash-airports-ranking/" class="btn btn-primary btn-sm">读 5000 字六家深度横评 →</a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 & 07. 机场排行榜 + 套餐价格比较与工具 -->
+  <section class="section section-bordered">
+    <div class="container">
+      <div class="grid-2" style="gap:var(--space-10);align-items:start;">
+        <!-- 06. Rankings -->
+        <div>
+          <div class="section-index">06 / OBJECTIVE RANKINGS</div>
+          <h2 style="margin:6px 0 var(--space-3);">多维度机场排行榜</h2>
+          <p style="font-size:var(--text-sm);margin-bottom:var(--space-5);">
+            覆盖综合、性价比、月付、年付、一次性、大流量、低预算与 Clash 兼容八大维度。无实测数据的维度标明“未知”，绝不自动赋高分。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--space-5);">
+            {RANKING_CATEGORIES.map((r) => (
+              <a href="/airports/ranking/" class="badge badge-neutral" style="padding:6px 10px;">{r.shortTitle}</a>
+            ))}
+          </div>
+          <a href="/airports/ranking/" class="section-header-link">进入完整排行榜与七维评分模型 →</a>
+        </div>
+
+        <!-- 07. Plan Comparison & Calculators -->
+        <div class="paper-panel">
+          <div class="section-index">07 / PRICING &amp; CALCULATORS</div>
+          <h2 style="margin:6px 0 var(--space-3);font-size:1.5rem;">套餐价格比较与消费决策工具</h2>
+          <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">
+            输入备选机场的真实月付、年付或一次性报价，一键折算月均成本与每 100GB 单价；配合流量估算器与预算选择器，拒绝模糊比价。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="/airports/compare/" class="btn btn-primary btn-sm">打开多套餐横向对比台</a>
+            <a href="/tools/#traffic-calculator" class="btn btn-secondary btn-sm">月度流量需求计算器</a>
+            <a href="/tools/#budget-selector" class="btn btn-subtle btn-sm">预算选择器</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 & 09. Clash 技术知识专题 + 配置字段百科 -->
+  <section class="section section-bordered" style="background:var(--bg-surface);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-index">08–09 / TECHNICAL SPECIALS &amp; CONFIG ENCYCLOPEDIA</div>
+          <h2 class="section-header-title">Clash 技术专题与配置字段速查</h2>
+        </div>
+        <a href="/config/" class="section-header-link">全部 {CONFIG_FIELDS.length} 个配置字段 →</a>
+      </div>
+
+      <div class="split-main-aside" style="gap:var(--space-8);">
+        <div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>YAML 字段</th>
+                  <th>所属模块</th>
+                  <th>核心功能说明</th>
+                  <th>支持版本</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CONFIG_FIELDS.slice(0, 7).map((f) => (
+                  <tr>
+                    <td class="font-mono" style="font-weight:700;color:var(--brand-forest);white-space:nowrap;">
+                      <a href={`/config/#${f.id}`}>{f.englishName}</a>
+                    </td>
+                    <td><span class="badge badge-neutral">{f.module}</span></td>
+                    <td style="font-size:var(--text-xs);color:var(--ink-secondary);">{f.description}</td>
+                    <td style="font-size:var(--text-xs);color:var(--ink-muted);white-space:nowrap;">{f.supportedVersions.split('/')[0]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside style="display:flex;flex-direction:column;gap:var(--space-4);">
+          <div class="font-mono" style="font-size:var(--text-xs);color:var(--ink-muted);font-weight:700;">精选必读技术专题</div>
+          {clashPosts.map((p) => (
+            <article style="padding-bottom:var(--space-3);border-bottom:1px solid var(--border-subtle);">
+              <a href={`/clash/${p.slug}/`} style="font-weight:700;font-size:var(--text-sm);color:var(--ink-primary);display:block;margin-bottom:4px;">
+                {p.data.title}
+              </a>
+              <p style="font-size:var(--text-xs);margin:0;color:var(--ink-muted);">{p.data.description}</p>
+            </article>
+          ))}
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. DNS 与 TUN 技术图解 -->
+  <section class="section section-bordered">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-index">10 / ARCHITECTURE DIAGRAMS</div>
+          <h2 class="section-header-title">DNS 与 TUN 核心技术图解</h2>
+        </div>
+        <div style="display:flex;gap:16px;">
+          <a href="/dns/" class="section-header-link">DNS 专题 →</a>
+          <a href="/tun/" class="section-header-link">TUN 专题 →</a>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:var(--space-6);">
+        <figure class="paper-panel" style="margin:0;">
+          <img src="/images/diagrams/dns-flow.svg" alt="Fake-IP 与 Redir-Host DNS 解析流程图" width="860" height="300" loading="lazy" />
+          <figcaption style="margin-top:var(--space-3);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span style="font-size:var(--text-xs);color:var(--ink-muted);">Fake-IP 与 Redir-Host 解析管线对比</span>
+            <a href="/dns/fake-ip/" class="section-header-link">详解 →</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-panel" style="margin:0;">
+          <img src="/images/diagrams/tun-flow.svg" alt="TUN 虚拟网卡与系统代理网络分层图" width="860" height="280" loading="lazy" />
+          <figcaption style="margin-top:var(--space-3);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span style="font-size:var(--text-xs);color:var(--ink-muted);">应用层系统代理 vs 网络层 TUN 虚拟网卡</span>
+            <a href="/tun/auto-route/" class="section-header-link">详解 →</a>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 & 12. 客户端兼容性中心 + 深度评测 -->
+  <section class="section section-bordered" style="background:var(--bg-surface);">
+    <div class="container">
+      <div class="grid-2" style="gap:var(--space-10);">
+        <div>
+          <div class="section-index">11 / CLIENT COMPATIBILITY</div>
+          <h2 style="margin:6px 0 var(--space-4);">主流 Mihomo 客户端矩阵</h2>
+          <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+            {CLASH_CLIENTS.map((c) => (
+              <div style="padding:var(--space-4);background:var(--bg-paper);border:1px solid var(--border-default);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <a href={c.detailHref} style="font-weight:700;color:var(--ink-primary);">{c.name}</a>
+                  <span class="font-mono" style="font-size:11px;color:var(--brand-forest);">{c.platforms.join(' / ')}</span>
+                </div>
+                <p style="font-size:var(--text-xs);margin:0;">{c.positioning}</p>
+              </div>
+            ))}
+          </div>
+          <div style="margin-top:var(--space-4);">
+            <a href="/clients/" class="section-header-link">进入客户端兼容性中心 →</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-index">12 / EDITORIAL REVIEWS &amp; GUIDES</div>
+          <h2 style="margin:6px 0 var(--space-4);">深度评测与消费决策指南</h2>
+          <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+            {reviewPosts.map((r) => (
+              <article class="dossier-panel" style="padding:var(--space-4);">
+                <span class="badge badge-terracotta" style="margin-bottom:6px;">深度评测档案</span>
+                <h3 style="margin:0 0 6px;font-size:1.1rem;"><a href={`/airports/reviews/${r.slug}/`}>{r.data.title}</a></h3>
+                <p style="font-size:var(--text-xs);margin:0;">{r.data.description}</p>
+              </article>
+            ))}
+            {guidePosts.slice(0, 3).map((g) => (
+              <article style="padding:var(--space-3) 0;border-bottom:1px solid var(--border-subtle);">
+                <a href={`/guides/${g.slug}/`} style="font-weight:700;font-size:var(--text-sm);color:var(--ink-primary);display:block;margin-bottom:4px;">
+                  {g.data.title}
+                </a>
+                <p style="font-size:var(--text-xs);margin:0;color:var(--ink-muted);">{g.data.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 & 14. 最新文章索引 + 18家品牌数据库入口 -->
+  <section class="section section-bordered">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-index">14 / BRAND ARCHIVE REGISTRY</div>
+          <h2 class="section-header-title">机场品牌数据库登记索引（首批 {AIRPORT_BRANDS.length} 家候选）</h2>
+        </div>
+        <a href="/airports/brands/" class="section-header-link">进入完整品牌筛选表 →</a>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:var(--space-6);">
+        {AIRPORT_BRANDS.map((b) => (
+          <a
+            href={`/airports/brands/${b.slug}/`}
+            class="paper-panel"
+            style={`padding:8px 14px;display:inline-flex;align-items:center;gap:8px;font-size:var(--text-sm);${b.isFeaturedPartner ? 'border-color:var(--accent-copper);background:var(--accent-copper-tint);' : ''}`}
+          >
+            <span class="font-mono" style="font-size:11px;color:var(--ink-muted);">{b.brandId}</span>
+            <span style="font-weight:600;color:var(--ink-primary);">{b.name}</span>
+            {b.isFeaturedPartner && <span class="badge badge-copper" style="font-size:10px;">合作</span>}
+          </a>
+        ))}
+      </div>
+      <p style="font-size:var(--text-xs);color:var(--ink-muted);margin:0;">
+        说明：以上首批登记品牌正按统一核验标准陆续补充官方真实价格、线路与 Mihomo 兼容性实测；未完成核验的档案不编造任何数据且暂不进入搜索引擎 Sitemap。
+      </p>
+    </div>
+  </section>
+</HomeLayout>

@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/navigation/Breadcrumb.astro';
+import { getCollection } from 'astro:content';
+import { TECH_SIDEBAR_NAV, AIRPORT_SIDEBAR_NAV, SITE_CONFIG } from '@data/site-config';
+import { AIRPORT_BRANDS } from '@data/airports/brands';
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'HTML 站点地图' },
+];
+---
+
+<BaseLayout
+  title="HTML 站点地图 — 全站目录索引"
+  description="CLASH ZHISHI 全站页面完整目录索引，快速访问 Clash 技术百科、配置字段、规则、DNS、TUN、客户端、机场数据库与消费工具。"
+  breadcrumbs={breadcrumbs}
+  updatedDate={SITE_CONFIG.lastUpdated}
+>
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+    <header style="padding-bottom:var(--space-6);margin-bottom:var(--space-8);border-bottom:2px solid var(--border-strong);">
+      <div class="editorial-kicker">HTML SITEMAP</div>
+      <h1 style="margin:var(--space-3) 0 var(--space-3);">全站目录索引</h1>
+      <p class="lead-text" style="margin:0;">
+        便于读者与搜索引擎发现所有公开核心页面。XML 站点地图：<a href="/sitemap-index.xml" style="color:var(--brand-forest);text-decoration:underline;">/sitemap-index.xml</a>
+      </p>
+    </header>
+
+    <div class="grid-3" style="gap:var(--space-8);margin-bottom:var(--space-10);">
+      {TECH_SIDEBAR_NAV.map((group) => (
+        <section class="paper-panel">
+          <h2 style="margin:0 0 var(--space-3);font-size:1.2rem;">{group.heading}</h2>
+          <ul style="margin:0;padding-left:18px;font-size:var(--text-sm);line-height:1.9;">
+            {group.items.map((it) => (
+              <li><a href={it.href} style="color:var(--brand-forest);">{it.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {AIRPORT_SIDEBAR_NAV.map((group) => (
+        <section class="paper-panel">
+          <h2 style="margin:0 0 var(--space-3);font-size:1.2rem;">{group.heading}</h2>
+          <ul style="margin:0;padding-left:18px;font-size:var(--text-sm);line-height:1.9;">
+            {group.items.map((it) => (
+              <li><a href={it.href} style="color:var(--brand-forest);">{it.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="paper-panel">
+        <h2 style="margin:0 0 var(--space-3);font-size:1.2rem;">消费指南与工具</h2>
+        <ul style="margin:0;padding-left:18px;font-size:var(--text-sm);line-height:1.9;">
+          <li><a href="/guides/" style="color:var(--brand-forest);">使用指南大全</a></li>
+          {guides.map((g) => (
+            <li><a href={`/guides/${g.slug}/`} style="color:var(--brand-forest);">{g.data.title}</a></li>
+          ))}
+          <li><a href="/tools/" style="color:var(--brand-forest);">预算与流量计算工具箱</a></li>
+          <li><a href="/rss.xml" style="color:var(--brand-forest);">RSS 订阅源</a></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="paper-panel">
+      <h2 style="margin:0 0 var(--space-3);font-size:1.2rem;">机场品牌独立档案索引（{AIRPORT_BRANDS.length} 家候选）</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:var(--text-sm);">
+        {AIRPORT_BRANDS.map((b) => (
+          <a href={`/airports/brands/${b.slug}/`} style="color:var(--brand-forest);text-decoration:underline;">
+            {b.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
