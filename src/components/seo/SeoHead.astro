@@ -11,6 +11,7 @@ export interface Props {
   description?: string;
   canonicalPath?: string;
   ogType?: 'website' | 'article';
+  ogImage?: string;
   noindex?: boolean;
   pubDate?: string;
   updatedDate?: string;
@@ -24,6 +25,7 @@ const {
   description = SITE_CONFIG.description,
   canonicalPath,
   ogType = 'website',
+  ogImage = '/images/og-cover.svg',
   noindex = false,
   pubDate,
   updatedDate,
@@ -34,6 +36,7 @@ const {
 
 const pathname = canonicalPath ?? Astro.url.pathname;
 const canonicalUrl = new URL(pathname.endsWith('/') ? pathname : `${pathname}/`, SITE_CONFIG.domain).toString();
+const ogImageUrl = new URL(ogImage, SITE_CONFIG.domain).toString();
 const fullTitle = title.includes(SITE_CONFIG.name) ? title : `${title} | ${SITE_CONFIG.name} (${SITE_CONFIG.brand})`;
 
 const orgSchema = {
@@ -79,13 +82,15 @@ const allSchemas = [orgSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), 
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
 {pubDate && <meta property="article:published_time" content={pubDate} />}
 {updatedDate && <meta property="article:modified_time" content={updatedDate} />}
 
 <!-- Twitter / Social -->
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
 
 <!-- Structured Data -->
 {allSchemas.map((schema) => (

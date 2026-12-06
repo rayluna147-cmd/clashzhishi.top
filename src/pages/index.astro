@@ -25,18 +25,18 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
       <div class="split-editorial-cover">
         <div style="display:flex;flex-direction:column;justify-content:center;">
           <div class="editorial-kicker" style="margin-bottom:var(--space-4);">
-            CLASH KNOWLEDGE ATLAS · INDEPENDENT EDITION
+            2026 机场推荐指南 · CLASH KNOWLEDGE ATLAS
           </div>
-          <h1 style="margin:0 0 var(--space-5);font-size:clamp(2.2rem, 4.4vw, 3.4rem);line-height:1.18;">
-            从 Clash 技术知识，<br />到机场选择指南。
+          <h1 style="margin:0 0 var(--space-5);font-size:clamp(2.1rem, 4.1vw, 3.25rem);line-height:1.2;">
+            机场推荐：2026稳定机场、性价比机场与选择指南
           </h1>
-          <p class="lead-text" style="max-width:56ch;margin-bottom:var(--space-6);">
-            系统整理 Clash、Mihomo 配置知识、网络技术、机场品牌资料与套餐比较，帮助用户理解技术并选择适合自己的服务。
+          <p class="lead-text" style="max-width:58ch;margin-bottom:var(--space-6);">
+            整理 2026 稳定机场与性价比机场品牌评测、月付套餐价格对比、线路类型分析、流量规则与客户端兼容知识，覆盖 Clash、小火箭、Windows、Mac、Android 及 Linux 全平台使用场景。
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:var(--space-3);">
-            <a href="/clash/" class="btn btn-primary">进入 Clash 技术百科 →</a>
-            <a href="/airports/" class="btn btn-secondary">浏览机场品牌与决策中心</a>
-            <a href="/tools/" class="btn btn-subtle">预算与流量计算器</a>
+            <a href="/airports/ranking/" class="btn btn-primary">查看 2026 机场推荐排行榜 →</a>
+            <a href="/airports/reviews/top-6-clash-airports-ranking/" class="btn btn-secondary">阅读六家深度横评</a>
+            <a href="/clash/" class="btn btn-subtle">进入 Clash 技术百科</a>
           </div>
         </div>
 
@@ -123,13 +123,13 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
     </div>
   </section>
 
-  <!-- 04 & 05. 机场推荐入口 + 精选合作品牌（光速云） -->
+  <!-- 04 & 05. 机场推荐入口 + 精选合作品牌 -->
   <section class="section section-strong-top" style="background:var(--bg-subtle);">
     <div class="container">
       <div class="section-header">
         <div>
-          <div class="section-index">04–05 / AIRPORT DECISION CENTER</div>
-          <h2 class="section-header-title">机场推荐中心与重点合作品牌披露</h2>
+          <div class="section-index">04–05 / 2026 AIRPORT RECOMMENDATION GUIDE</div>
+          <h2 class="section-header-title">2026机场推荐与品牌选择指南</h2>
         </div>
         <a href="/airports/" class="section-header-link">进入机场推荐中心 →</a>
       </div>
@@ -192,10 +192,10 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
       <div class="grid-2" style="gap:var(--space-10);align-items:start;">
         <!-- 06. Rankings -->
         <div>
-          <div class="section-index">06 / OBJECTIVE RANKINGS</div>
-          <h2 style="margin:6px 0 var(--space-3);">多维度机场排行榜</h2>
+          <div class="section-index">06 / STABILITY &amp; VALUE SELECTION</div>
+          <h2 style="margin:6px 0 var(--space-3);">如何判断机场的稳定性与性价比机场选择？</h2>
           <p style="font-size:var(--text-sm);margin-bottom:var(--space-5);">
-            覆盖综合、性价比、月付、年付、一次性、大流量、低预算与 Clash 兼容八大维度。无实测数据的维度标明“未知”，绝不自动赋高分。
+            判断稳定机场不能只看宣传文案，要结合晚高峰连通性、节点冗余与原生 Mihomo/Clash 兼容度；挑选性价比机场则应按每 100GB 月均单价与计费周期透明核对。
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--space-5);">
             {RANKING_CATEGORIES.map((r) => (
@@ -207,8 +207,8 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
 
         <!-- 07. Plan Comparison & Calculators -->
         <div class="paper-panel">
-          <div class="section-index">07 / PRICING &amp; CALCULATORS</div>
-          <h2 style="margin:6px 0 var(--space-3);font-size:1.5rem;">套餐价格比较与消费决策工具</h2>
+          <div class="section-index">07 / PRICING &amp; TRAFFIC COMPARISON</div>
+          <h2 style="margin:6px 0 var(--space-3);font-size:1.5rem;">机场套餐价格与流量怎么比较？</h2>
           <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">
             输入备选机场的真实月付、年付或一次性报价，一键折算月均成本与每 100GB 单价；配合流量估算器与预算选择器，拒绝模糊比价。
           </p>
@@ -281,10 +281,11 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
     <div class="container">
       <div class="section-header">
         <div>
-          <div class="section-index">10 / ARCHITECTURE DIAGRAMS</div>
-          <h2 class="section-header-title">DNS 与 TUN 核心技术图解</h2>
+          <div class="section-index">10 / LINES, DNS &amp; TUN ARCHITECTURE</div>
+          <h2 class="section-header-title">不同机场线路、DNS 与 TUN 技术图解</h2>
         </div>
         <div style="display:flex;gap:16px;">
+          <a href="/guides/line-and-review-metrics/" class="section-header-link">线路类型分析 →</a>
           <a href="/dns/" class="section-header-link">DNS 专题 →</a>
           <a href="/tun/" class="section-header-link">TUN 专题 →</a>
         </div>
@@ -315,7 +316,10 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
       <div class="grid-2" style="gap:var(--space-10);">
         <div>
           <div class="section-index">11 / CLIENT COMPATIBILITY</div>
-          <h2 style="margin:6px 0 var(--space-4);">主流 Mihomo 客户端矩阵</h2>
+          <h2 style="margin:6px 0 var(--space-4);">Clash、小火箭与各平台客户端指南</h2>
+          <p style="font-size:var(--text-sm);margin-bottom:var(--space-4);">
+            Windows、Mac、Linux 桌面端优先使用内置 Mihomo 内核的 Clash Verge Rev 或 FlClash，Android 推荐 FlClash，iOS 端常配合小火箭（Shadowrocket）导入订阅。
+          </p>
           <div style="display:flex;flex-direction:column;gap:var(--space-4);">
             {CLASH_CLIENTS.map((c) => (
               <div style="padding:var(--space-4);background:var(--bg-paper);border:1px solid var(--border-default);">
@@ -382,8 +386,41 @@ const totalArticles = clashPosts.length + configPosts.length + guidePosts.length
         ))}
       </div>
       <p style="font-size:var(--text-xs);color:var(--ink-muted);margin:0;">
-        说明：以上首批登记品牌正按统一核验标准陆续补充官方真实价格、线路与 Mihomo 兼容性实测；未完成核验的档案不编造任何数据且暂不进入搜索引擎 Sitemap。
+        说明：以上登记品牌区分已完成报价与入口核验的主力档案与待核验候选队列；未完成核验的档案不编造任何数据且暂不进入搜索引擎 Sitemap。
       </p>
+    </div>
+  </section>
+
+  <!-- 15. 机场推荐常见问题 -->
+  <section class="section section-bordered" style="background:var(--bg-surface);">
+    <div class="container-narrow">
+      <div class="section-header">
+        <div>
+          <div class="section-index">15 / FAQ</div>
+          <h2 class="section-header-title">机场推荐常见问题</h2>
+        </div>
+        <a href="/guides/airport-selection-guide/" class="section-header-link">完整选购避坑指南 →</a>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>2026 年选择稳定机场和性价比机场最核心的标准是什么？</summary>
+          <div class="faq-answer">
+            优先看三点：第一是月付透明单价（把折前月付价除以每月重置流量，算出每 100GB 单价）；第二是是否原生兼容 Clash Verge Rev、FlClash、小火箭等现代客户端订阅；第三是先用 1 个月月付在自家宽带的晚高峰（20:00–23:00）实测连通性，再决定是否长期续费。
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>直连、公网中转和 IEPL/IPLC 专线线路有什么区别？</summary>
+          <div class="faq-answer">
+            直连节点成本低但晚高峰易受国际出口拥堵影响；公网中转与 BGP 入口有助于改善不同运营商接入体验；专线线路理论延迟更稳，但消费时需理性核对价格合理性与节点倍率，避免轻信远低于成本的“无限流量专线”宣传。
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Windows、Mac、Android、iOS（小火箭）和 Linux 客户端如何搭配机场订阅？</summary>
+          <div class="faq-answer">
+            Windows、macOS 与 Linux 桌面端推荐使用基于 Mihomo 内核的 Clash Verge Rev 或 FlClash；Android 推荐 FlClash；iOS 端可通过小火箭（Shadowrocket）导入标准订阅链接，并开启规则分流模式避免国内流量消耗代理额度。
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 </HomeLayout>

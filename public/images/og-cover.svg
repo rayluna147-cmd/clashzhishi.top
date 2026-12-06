@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <rect width="1200" height="630" fill="#F8F6F1"/>
+  <rect x="40" y="40" width="1120" height="550" fill="#FFFDF9" stroke="#171C19" stroke-width="2"/>
+  <rect x="40" y="40" width="1120" height="10" fill="#194D3B"/>
+  <rect x="96" y="108" width="52" height="52" rx="4" fill="#194D3B" stroke="#171C19" stroke-width="1.5"/>
+  <path d="M108 122H136M108 134H128M108 146H136" stroke="#F8F6F1" stroke-width="2.5" stroke-linecap="square"/>
+  <circle cx="134" cy="134" r="4" fill="#A84A2F" stroke="#F8F6F1" stroke-width="1.5"/>
+  <text x="166" y="132" font-family="Georgia, 'Noto Serif SC', serif" font-size="24" font-weight="700" fill="#171C19" letter-spacing="1">CLASH ZHISHI · Clash 知识库</text>
+  <text x="166" y="156" font-family="monospace" font-size="14" fill="#667069" letter-spacing="2">CLASHZHISHI.TOP / INDEPENDENT TECHNICAL EDITORIAL</text>
+  <line x1="96" y1="196" x2="1104" y2="196" stroke="#D6D0C4"/>
+  <text x="96" y="286" font-family="Georgia, 'Noto Serif SC', serif" font-size="56" font-weight="700" fill="#171C19">机场推荐：2026稳定机场、</text>
+  <text x="96" y="362" font-family="Georgia, 'Noto Serif SC', serif" font-size="56" font-weight="700" fill="#194D3B">性价比机场与选择指南</text>
+  <text x="96" y="438" font-family="sans-serif" font-size="24" fill="#3F4842">品牌评测 · 套餐单价对比 · Clash / Mihomo / 小火箭客户端兼容知识</text>
+  <line x1="96" y1="490" x2="1104" y2="490" stroke="#E6E1D7"/>
+  <text x="96" y="538" font-family="monospace" font-size="16" fill="#A84A2F" font-weight="700">HTTPS://CLASHZHISHI.TOP</text>
+</svg>
