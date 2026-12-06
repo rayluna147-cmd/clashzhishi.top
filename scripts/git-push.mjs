@@ -35,7 +35,8 @@ try {
   }
 
   console.log('[git-push] Pushing to origin main (non-interactive)...');
-  const out = run('git push -u origin main', 60000);
+  const sslFlag = process.env.GIT_SSL_CAINFO ? '-c http.sslBackend=openssl ' : '';
+  const out = run(`git ${sslFlag}push -u origin main`, 60000);
   if (out) console.log(out);
   console.log('[git-push] Push succeeded.');
 } catch (err) {
